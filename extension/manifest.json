@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Tidy",
+  "version": "0.1.0",
+  "description": "Groups tabs by domain, keeps the groups A-Z, and saves pages for later.",
+  "minimum_chrome_version": "102",
+  "permissions": ["tabs", "tabGroups", "storage"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "chrome_url_overrides": { "newtab": "newtab.html" }
+}
