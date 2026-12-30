@@ -106,7 +106,7 @@ function tabRow(tab, { copies, hints }) {
   const unused = idle >= IDLE_DAYS ? `Not opened for ${idle} days` : '';
   const link = el('button', {
     type: 'button', className: 'title', textContent: title,
-    title: [title, url, unused].filter(Boolean).join('\n'), onclick: action(() => focusTab(tab)),
+    title: [title, url, unused].filter(Boolean).join('\n'), onclick: () => focusTab(tab).catch(showError),
   });
   const hint = hints.get(tab.id);
   const name = keyed(link, `title:${tab.id}`);
@@ -160,9 +160,17 @@ export function greet() {
   $('greeting').textContent = `Good ${part}. It's ${date}.`;
 }
 
-function savedRow([key, item]) {
+function savedRow([key, item], openTabs) {
   const { url, title } = item;
   const link = el('a', { href: url, textContent: title, title: `${title}\n${url}` });
+  const open = openTabs.get(url);
+  if (open) {
+    link.onclick = (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      focusTab(open).catch(showError);
+    };
+  }
   const back = iconButton('back', 'Move back to tabs', `Move "${title}" back to tabs`,
     action(() => moveBack(key, item), `Moved "${title}" back to your tabs.`));
   const remove = iconButton('close', 'Remove from list', `Remove "${title}"`,
@@ -194,6 +202,8 @@ export function applySearch() {
   $('more').hidden = Boolean(query) || kept.length <= SAVED_SHOWN;
   $('more').textContent = allSaved ? 'Show fewer' : `Show all ${kept.length}`;
   $('more').ariaExpanded = String(allSaved);
+  document.querySelector('li.next')?.classList.remove('next');
+  if (query) document.querySelector('li[data-text]:not([hidden])')?.classList.add('next');
   document.body.classList.toggle('searching', Boolean(query));
   $('nomatch').hidden = !query || Boolean(document.querySelector('li[data-text]:not([hidden])'));
 }
@@ -233,7 +243,7 @@ function choreograph() {
   places = next;
 }
 
-function draw({ sites, saved, closed, copies, hints, extraTabs }) {
+function draw({ sites, saved, closed, openTabs, copies, hints, extraTabs }) {
   const tabCount = sites.reduce((sum, [, members]) => sum + members.length, 0);
   const several = sites.filter(([, members]) => members.length > 1);
   const singles = sites.filter(([, members]) => members.length === 1).flatMap(([, members]) => members);
@@ -260,7 +270,7 @@ function draw({ sites, saved, closed, copies, hints, extraTabs }) {
   );
   $('saved').replaceChildren(
     ...(saved.length
-      ? saved.map(savedRow)
+      ? saved.map((entry) => savedRow(entry, openTabs))
       : [el('li', { className: 'empty', textContent: 'Nothing saved yet. The bookmark button on a tab keeps it here and closes it.' })]),
   );
   $('more').onclick = () => {

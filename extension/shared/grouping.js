@@ -1,4 +1,4 @@
-import { domainOf, urlOf } from './tabs.js';
+import { domainOf, maskSecrets, urlOf } from './tabs.js';
 
 export const GROUPING_KEY = 'grouping';
 export const NO_GROUP = -1;
@@ -58,8 +58,8 @@ export function originalOrder(tabs, snapshot) {
   const rank = new Map();
   const used = new Set();
   const matchers = [
-    (tab, saved) => tab.id === saved.id && urlOf(tab) === saved.url,
-    (tab, saved) => urlOf(tab) === saved.url,
+    (tab, saved) => tab.id === saved.id && maskSecrets(urlOf(tab)) === saved.url,
+    (tab, saved) => maskSecrets(urlOf(tab)) === saved.url,
     (tab, saved) => tab.id === saved.id,
   ];
   for (const matches of matchers) {

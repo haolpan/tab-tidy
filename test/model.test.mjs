@@ -67,6 +67,12 @@ test('recently closed shows the newest 10', () => {
   assert.deepEqual(dashboard([], [], {}, sessions).closed.map((t) => t.sessionId), ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
 });
 
+test('address hints leave secrets out', () => {
+  const tab = (id, url) => ({ id, windowId: 1, url, title: 'Same' });
+  const { hints } = dashboard([tab(1, 'https://a.com/x?token=abc'), tab(2, 'https://a.com/y?sig=def')], [], {});
+  assert.doesNotMatch([...hints.values()].join(' '), /abc|def/);
+});
+
 test('search needs every word, in any order and case', () => {
   const text = 'Pull requests https://github.com/pulls';
   assert.ok(matches(text, ''));

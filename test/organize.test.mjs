@@ -83,3 +83,21 @@ test('a group left with one tab is released', async () => {
   const tabs = await chrome.tabs.query();
   assert.equal(tabs.find((tab) => tab.id === 'a2').groupId, -1);
 });
+
+test('a group whose naming failed is named on the retry', async () => {
+  strip([page('a1', 'https://a.com/1'), page('a2', 'https://a.com/2')]);
+  const { update } = chrome.tabGroups;
+  chrome.tabGroups.update = async () => { throw new Error('busy'); };
+  await assert.rejects(groupTabs(), /busy/);
+  chrome.tabGroups.update = update;
+  await groupTabs();
+  assert.deepEqual((await chrome.tabGroups.query()).map((group) => group.title), ['a.com']);
+});
+
+test('the order kept for Ungroup leaves secrets out of addresses', async () => {
+  const order = strip([page('b', 'https://b.com/?token=abc'), page('a1', 'https://a.com/#access_token=xyz'), page('a2', 'https://a.com/2')]);
+  await groupTabs();
+  assert.doesNotMatch(JSON.stringify(await chrome.storage.local.get()), /abc|xyz/);
+  await ungroupTabs();
+  assert.deepEqual(order(), ['b', 'a1', 'a2']);
+});

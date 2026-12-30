@@ -34,6 +34,14 @@ function setup() {
 
 afterEach(() => { delete globalThis.chrome; });
 
+test('a tab still loading is saved as the address its row shows', async () => {
+  const { stored, tabs } = setup();
+  const loading = { ...page, pendingUrl: 'https://next.com/' };
+  tabs.set(page.id, loading);
+  await saveTabs([loading]);
+  assert.deepEqual(Object.keys(stored), ['saved:https://next.com/']);
+});
+
 test('a failed save leaves the tab open', async () => {
   const { local, tabs } = setup();
   local.set = async () => { throw new Error('quota exceeded'); };

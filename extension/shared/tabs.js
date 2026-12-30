@@ -1,5 +1,8 @@
 export const urlOf = (tab) => tab.pendingUrl || tab.url;
 
+export const maskSecrets = (url) =>
+  url.replace(/([?&#](?:access_token|id_token|refresh_token|token|signature|sig)=)[^&#]*/gi, '$1…');
+
 export function domainOf(url) {
   try {
     const { protocol, hostname } = new URL(url);
@@ -23,7 +26,7 @@ const webTabs = (tabs) => tabs.filter((tab) => domainOf(urlOf(tab)));
 export function addressHints(tabs) {
   const hints = new Map();
   for (const same of Map.groupBy(webTabs(tabs), (tab) => `${domainOf(urlOf(tab))} ${tab.title}`).values()) {
-    const urls = same.map((tab) => urlOf(tab).replace('//www.', '//'));
+    const urls = same.map((tab) => maskSecrets(urlOf(tab)).replace('//www.', '//'));
     const [first] = urls;
     let shared = 0;
     while (shared < first.length && urls.every((url) => url[shared] === first[shared])) shared += 1;

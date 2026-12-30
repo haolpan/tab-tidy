@@ -41,6 +41,7 @@ export function dashboard(tabs, groups, stored, sessions = []) {
     sites,
     saved,
     closed,
+    openTabs: new Map(tabs.map((tab) => [urlOf(tab), tab])),
     copies: { all: copies.all, extra: extraIds },
     hints: addressHints(sites.flatMap(([, members]) => members)),
     extraTabs: tabs.filter((tab) => extraIds.has(tab.id)),

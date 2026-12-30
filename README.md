@@ -34,6 +34,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 - A tab you haven't opened for 3 days or more shows the number of days, such as **3d**, under its icon.
 - **Search** filters open tabs, saved pages and recently closed pages by title or address. **Enter** opens the first match.
 - **Saved for later** shows the newest 5 pages. **Show all** opens the rest, and search looks through all of them.
+- Click a saved page that is already open and Tab Tidy switches to it. While you search, the outlined row is the one **Enter** opens.
 - **Recently closed** lists up to 10 pages from Chrome's own history of closed tabs, leaving out saved pages and pages you have opened again since. Click one to reopen it.
 - Copies of a page sit next to each other. Tabs on one site that share a title but not an address show the differing part underneath.
 - **Close duplicates** compares full addresses, including query strings and fragments. Pinned tabs are kept. Otherwise, an active copy takes priority, followed by the most recently used copy.
@@ -53,7 +54,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 | `sessions` | List and reopen recently closed tabs |
 | `contextMenus` | Add Save for later to the page's right-click menu, and the new tab choice to the icon's |
 
-Tab Tidy requests no host permissions and does not run in Incognito. It stores saved titles, full URLs and timestamps in Chrome’s local extension storage. Grouping also records tab IDs and URLs so it can restore order across restarts. Successful ungrouping clears that snapshot. Tab Tidy does not send this data to a server.
+Tab Tidy requests no host permissions and does not run in Incognito. It stores saved titles, full URLs and timestamps in Chrome’s local extension storage. Grouping also records tab IDs and URLs so it can restore order across restarts. Successful ungrouping clears that snapshot. Secret-looking values such as `token=` are left out of the snapshot and the address hints. Saved pages keep their full address so they can reopen. Tab Tidy does not send this data to a server.
 
 ## Development
 

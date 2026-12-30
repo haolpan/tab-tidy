@@ -43,10 +43,16 @@ test('the worker ignores invalid requests and replies if the final status read f
   setup();
   let receive;
   const event = { addListener() {} };
-  chrome.runtime = { id: 'local', onMessage: { addListener(fn) { receive = fn; } } };
+  let click;
+  const opened = [];
+  chrome.runtime = { id: 'local', onMessage: { addListener(fn) { receive = fn; } }, getURL: (path) => `ext://${path}` };
   Object.assign(chrome.tabs, { onUpdated: event, onRemoved: event, onDetached: event });
-  chrome.action = { onClicked: event };
+  chrome.tabs.update = async (id, change) => { opened.push([id, change.url]); };
+  chrome.action = { onClicked: { addListener(fn) { click = fn; } } };
   await import('../extension/background.js');
+
+  await click({ id: 7, url: 'chrome://new-tab-page/' });
+  assert.deepEqual(opened, [[7, 'ext://newtab.html?open']]);
 
   assert.equal(receive(null, { id: 'local' }, assert.fail), undefined);
   assert.equal(receive({ groupTabs: true }, { id: 'other' }, assert.fail), undefined);

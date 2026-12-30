@@ -29,7 +29,7 @@ export async function closeTabs(tabs, { checkDuplicates = false } = {}) {
 
 export async function saveTabs(tabs) {
   const now = Date.now();
-  const entries = Object.fromEntries(tabs.map((tab, index) => savedEntry(tab, now + index)));
+  const entries = Object.fromEntries(tabs.map((tab, index) => savedEntry({ ...tab, url: urlOf(tab) }, now + index)));
   const keys = Object.keys(entries);
   await verifyTabs(tabs);
   const before = await chrome.storage.local.get(keys);

@@ -1,5 +1,5 @@
 import { GROUPING_KEY, NO_GROUP, colorOf, isOurs, loneTabs, originalOrder, plan } from '../shared/grouping.js';
-import { urlOf } from '../shared/tabs.js';
+import { maskSecrets, urlOf } from '../shared/tabs.js';
 
 const readState = async () => (await chrome.storage.local.get(GROUPING_KEY))[GROUPING_KEY];
 const normalTabs = () => chrome.tabs.query({ windowType: 'normal' });
@@ -67,7 +67,7 @@ export async function groupTabs() {
   let state = await readState();
   const tabs = await normalTabs();
   if (!state || !(await ourGroupIds(state.made, tabs)).size) {
-    const snapshot = tabs.map((t) => ({ id: t.id, url: urlOf(t) }));
+    const snapshot = tabs.map((t) => ({ id: t.id, url: maskSecrets(urlOf(t)) }));
     state = { snapshot, made: {} };
     await chrome.storage.local.set({ [GROUPING_KEY]: state });
   }
