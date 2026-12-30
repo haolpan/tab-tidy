@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { colorOf, domainOf, duplicates, isOurs, loneTabs, looseTabs, originalOrder, plan, NO_GROUP } from '../extension/grouping.js';
+import { colorOf, isOurs, loneTabs, looseTabs, originalOrder, plan, NO_GROUP } from '../extension/shared/grouping.js';
+import { domainOf, duplicates } from '../extension/shared/tabs.js';
 
 const tab = (id, url, extra) => ({ id, url, groupId: NO_GROUP, pinned: false, active: false, ...extra });
 
@@ -91,4 +92,12 @@ test('looseTabs counts, per window, the tabs that could still join a group', () 
 test('loneTabs finds only its own groups that are down to one tab', () => {
   const tabs = [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://b.com', { groupId: 8 })];
   assert.deepEqual(loneTabs(tabs, [{ id: 7, title: 'a.com' }, { id: 8, title: 'b.com' }], { 7: 'a.com' }), [1]);
+});
+
+test('a missing group title is not evidence of ownership', () => {
+  const tabs = [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://a.com')];
+  const groups = [{ id: 7 }];
+  assert.equal(isOurs(groups[0], tabs), false);
+  assert.deepEqual(loneTabs(tabs, groups), []);
+  assert.deepEqual(plan(tabs, groups), { ungroup: [], groups: [] });
 });

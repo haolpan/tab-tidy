@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { dashboard } from '../extension/newtab/model.js';
+
+const tab = (id, url, extra) => ({ id, url, windowId: 1, groupId: -1, active: false, pinned: false, ...extra });
+
+test('the dashboard orders sites independently of tab bar grouping and hides pinned and internal tabs', () => {
+  const tabs = [
+    tab(1, 'https://z.com/'), tab(2, 'https://a.com/'), tab(3, 'https://www.z.com/'),
+    tab(4, 'chrome://settings/'), tab(5, 'https://a.com/', { pinned: true }),
+  ];
+  const model = dashboard(tabs, [], {});
+  assert.deepEqual(model.sites.map(([name, rows]) => [name, rows.map((t) => t.id)]), [
+    ['a.com', [2]], ['z.com', [1, 3]],
+  ]);
+  assert.equal(model.grouped, false);
+  assert.deepEqual(model.extraTabs, [tabs[1]]);
+});
+
+test('group controls reflect pending restoration and loose tabs in the same window', () => {
+  const tabs = [
+    tab(1, 'https://a.com/', { groupId: 7 }), tab(2, 'https://a.com/x', { groupId: 7 }),
+    tab(3, 'https://a.com/y'), tab(4, 'https://a.com/z', { windowId: 2 }),
+  ];
+  const groups = [{ id: 7, title: 'a.com', windowId: 1 }];
+  const state = { grouping: { made: { 7: 'a.com' } } };
+  assert.equal(dashboard(tabs, groups, state).loose, 1);
+  assert.equal(dashboard(tabs, [], state).grouped, false);
+  const retry = dashboard(tabs, [], { grouping: { restoring: true } });
+  assert.equal(retry.grouped, true);
+  assert.equal(retry.loose, 0);
+});
+
+test('saved rows accept older entries, sort newest first and ignore malformed or non-web URLs', () => {
+  const stored = {
+    'saved:https://a.com/': { title: 'A', url: 'https://a.com/', done: true, at: 1 },
+    'saved:https://b.com/': { title: 'B', url: 'https://b.com/', at: 2 },
+    'saved:chrome://settings/': { url: 'chrome://settings/' },
+    'saved:other': { url: 'https://a.com/' },
+    'saved:bad': null,
+  };
+  assert.deepEqual(dashboard([], [], stored).saved.map(([, item]) => item.title), ['B', 'A']);
+});

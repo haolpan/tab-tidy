@@ -1,3 +1,6 @@
+import { domainOf, urlOf } from './tabs.js';
+
+export const GROUPING_KEY = 'grouping';
 export const NO_GROUP = -1;
 
 const COLORS = ['blue', 'red', 'yellow', 'green', 'pink', 'purple', 'cyan', 'orange'];
@@ -5,21 +8,15 @@ const COLORS = ['blue', 'red', 'yellow', 'green', 'pink', 'purple', 'cyan', 'ora
 export const colorOf = (domain) =>
   COLORS[[...domain].reduce((sum, char) => sum + char.charCodeAt(0), 0) % COLORS.length];
 
-export const urlOf = (tab) => tab.pendingUrl || tab.url;
-
-export function domainOf(url) {
-  try {
-    const { protocol, hostname } = new URL(url);
-    if (protocol !== 'http:' && protocol !== 'https:') return null;
-    return hostname.replace(/^www\./, '');
-  } catch {
-    return null;
-  }
+function recorded(group, made) {
+  return Object.hasOwn(made, group.id) && made[group.id] === group.title;
 }
 
-export const isOurs = (group, tabs, made = {}) =>
-  made[group.id] === group.title ||
-  tabs.some((t) => t.groupId === group.id && domainOf(urlOf(t)) === group.title);
+export function isOurs(group, tabs, made = {}) {
+  if (recorded(group, made)) return true;
+  return Boolean(group.title) && tabs.some((t) =>
+    t.groupId === group.id && domainOf(urlOf(t)) === group.title);
+}
 
 export function plan(tabs, groups, made = {}) {
   const ours = new Map(groups.filter((g) => isOurs(g, tabs, made)).map((g) => [g.id, g.title]));
@@ -50,30 +47,14 @@ export function plan(tabs, groups, made = {}) {
   return { ungroup, groups: wanted };
 }
 
-export function duplicates(tabs) {
-  const byUrl = new Map();
-  for (const tab of tabs) {
-    const url = urlOf(tab);
-    if (!domainOf(url)) continue;
-    if (!byUrl.has(url)) byUrl.set(url, []);
-    byUrl.get(url).push(tab);
-  }
-  const copies = [...byUrl.values()].filter((same) => same.length > 1);
-  const keeperFirst = (a, b) => b.pinned - a.pinned || b.active - a.active || (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0);
-  return {
-    all: new Set(copies.flat().map((t) => t.id)),
-    extra: copies.flatMap((same) => [...same].sort(keeperFirst).slice(1).filter((t) => !t.pinned).map((t) => t.id)),
-  };
-}
-
 export const looseTabs = (tabs, groups, made) =>
   [...new Set(tabs.map((t) => t.windowId))].flatMap((windowId) =>
     plan(tabs.filter((t) => t.windowId === windowId), groups.filter((g) => g.windowId === windowId), made)
       .groups.flatMap((group) => group.add));
 
-export const loneTabs = (tabs, groups, made) =>
+export const loneTabs = (tabs, groups, made = {}) =>
   groups
-    .filter((group) => made[group.id] === group.title)
+    .filter((group) => recorded(group, made))
     .map((group) => tabs.filter((t) => t.groupId === group.id))
     .filter((members) => members.length === 1)
     .map(([tab]) => tab.id);

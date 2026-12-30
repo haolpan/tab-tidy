@@ -1,37 +1,43 @@
 # Tab Tidy
 
-A small Chrome extension.
-
-- "Group tab bar" groups tabs from the same site and orders the groups A-Z. "Ungroup tab bar" puts your tabs back.
-- The new tab page lists open tabs by site so you can close them, or save them for later.
-- Tabs with exactly the same address are highlighted, and one button closes the extra copies.
-- "Save all" puts every tab from a site in the saved list.
-- A saved page can be moved back to your tabs, or removed.
-- Closing, saving and removing can all be undone.
-- Wide windows get two columns, and the page follows Chrome's light or dark mode.
+Tab Tidy replaces Chrome’s new tab page with a list of open web tabs across normal windows. Browse by site, close duplicates or save pages for later. Tab Tidy runs locally, with no account, build step or external dependencies.
 
 ## Install
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and choose the `extension/` folder.
+1. In Chrome 125 or later, open `chrome://extensions` and turn on **Developer mode**.
+2. Choose **Load unpacked** and select the `extension/` folder.
+3. Open a new tab. After updating the code, reload the extension on its card and open a fresh tab.
 
-After changing the code, press the reload icon on the extension's card.
+Keep the unpacked folder in place. Removing the extension clears its local storage, including saved pages.
 
-## How grouping behaves
+## Organize your tab bar
 
-- Tabs only move when you press a button. Opening or changing tabs never moves anything; "Group new tabs" appears when some can be sorted in.
-- Ungrouping restores the earlier order; tabs opened since then go to the end.
-- A domain gets a group once it has 2 or more tabs in a window.
-- If one of its groups is down to a single tab, that tab is ungrouped where it is.
-- Subdomains are separate (`mail.google.com` and `docs.google.com`); `www.` is ignored.
-- Pinned tabs are left alone, and groups you named yourself stay as they are. A group named after a site in it counts as one of Tab Tidy's.
+The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s tab bar only when you click it.
 
-## Principles
+- Each window gets its own A–Z groups for sites with at least two tabs. Subdomains stay separate except for a leading `www.`.
+- New tabs stay where you opened them. **Group new tabs** appears when loose tabs can join or form groups.
+- **Ungroup tab bar** restores the previous order, with new tabs at the end. Restoration is best effort if tabs changed after grouping.
+- Pinned tabs stay put. A group named after a site it contains counts as a Tab Tidy group, even if you created it manually. Give personal groups a distinct name.
+- When one tab remains in a group Tab Tidy recorded, Tab Tidy ungroups it without moving the tab.
 
-1. Do one job: keep tabs organised and easy to close.
-2. Never lose a tab: nothing closes unless you click, and "Save" stores the page before closing it.
-3. Stay small: plain JavaScript, no dependencies, no build step, all data on your machine.
+## Close and save
 
-## Test
+- **Close duplicates** compares full addresses, including query strings and fragments. Pinned tabs are kept. Otherwise, an active copy takes priority, followed by the most recently used copy.
+- **Save** and **Save all** store one entry per address before closing the selected tabs.
+- Click a saved title to open it and keep the entry. **Move back to tabs** opens it in the background and removes the entry.
+- **Undo** is available for the latest close, save, move back or removal for about ten seconds. Reopening a URL cannot recover form drafts, page history or group membership.
 
-    node --test
+## Permissions and privacy
+
+| Permission | What Tab Tidy uses it for |
+| --- | --- |
+| `tabs` | Read titles and addresses to display, group and compare tabs |
+| `tabGroups` | Inspect, name, color and move groups |
+| `storage` | Keep saved pages and the information needed to restore tab order |
+| `favicon` | Display site icons through Chrome’s local favicon endpoint |
+
+Tab Tidy requests no host permissions and does not run in Incognito. It stores saved titles, full URLs and timestamps in Chrome’s local extension storage. Grouping also records tab IDs and URLs so it can restore order across restarts. Successful ungrouping clears that snapshot. Tab Tidy does not send this data to a server.
+
+## Development
+
+Run `node --test` from the repository root. No install is needed. See [Contributing](CONTRIBUTING.md) for the module map, design rules and Chrome checks.

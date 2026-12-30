@@ -64,6 +64,7 @@ li a:hover, .title:hover { color: var(--accent); }
 .quiet, .act { background: none; border: 0; border-radius: 8px; color: var(--muted); }
 .quiet { padding: 4px 9px; font-size: 0.8125rem; }
 .act { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; }
+.act svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .quiet:hover, .act:hover { background: var(--press); color: var(--ink); }
 .danger:hover, .act.close:hover { background: var(--danger-wash); color: var(--danger); }
 
