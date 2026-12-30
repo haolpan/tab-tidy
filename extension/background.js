@@ -1,4 +1,4 @@
-import { NO_GROUP, colorOf, isOurs, originalOrder, plan, urlOf } from './grouping.js';
+import { NO_GROUP, colorOf, isOurs, loneTabs, originalOrder, plan, urlOf } from './grouping.js';
 
 const KEY = 'grouping';
 
@@ -112,6 +112,13 @@ async function summary() {
   return { groups: ours.size, tabs: tabs.length };
 }
 
+async function releaseLoneTabs() {
+  const state = await readState();
+  if (!state) return;
+  const lone = loneTabs(await normalTabs(), await chrome.tabGroups.query({}), state.made ?? {});
+  if (lone.length) await chrome.tabs.ungroup(lone);
+}
+
 async function retry(job, attempts = 4) {
   for (;;) {
     try {
@@ -136,9 +143,18 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   enqueue(message.groupTabs ? turnOn : turnOff).then(
     async () => reply({ ok: true, ...(await summary()) }),
     async (error) => {
-      if (!message.groupTabs) await chrome.storage.local.remove(KEY);
       reply({ ok: false, error: error.message });
     },
   );
   return true;
+});
+
+const tidyLoneTabs = () => enqueue(releaseLoneTabs).catch(() => {});
+
+chrome.tabs.onRemoved.addListener((id, { isWindowClosing }) => {
+  if (!isWindowClosing) tidyLoneTabs();
+});
+chrome.tabs.onDetached.addListener(tidyLoneTabs);
+chrome.tabs.onUpdated.addListener((id, change) => {
+  if (change.groupId !== undefined) tidyLoneTabs();
 });

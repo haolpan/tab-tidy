@@ -4,6 +4,8 @@ A small Chrome extension.
 
 - A switch on the new tab page groups tabs from the same site and orders the groups A-Z. Switching it off puts your tabs back.
 - The new tab page lists open tabs by site so you can close them, or save them for later.
+- Tabs with exactly the same address are highlighted, and one button closes the extra copies.
+- "Close all", closing duplicates and removing a saved page can be undone.
 
 ## Install
 
@@ -17,6 +19,7 @@ After changing the code, press the reload icon on the extension's card.
 - Tabs only move at the moment you flip the switch. Opening or changing tabs never moves anything; flip it off and on to sort new ones in.
 - Switching it off restores the earlier order; tabs opened since then go to the end.
 - A domain gets a group once it has 2 or more tabs in a window.
+- If one of its groups is down to a single tab, that tab is ungrouped where it is.
 - Subdomains are separate (`mail.google.com` and `docs.google.com`); `www.` is ignored.
 - Pinned tabs are left alone, and groups you named yourself stay as they are. A group named after a site in it counts as one of Tab Tidy's.
 

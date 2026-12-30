@@ -50,6 +50,29 @@ export function plan(tabs, groups, made = {}) {
   return { ungroup, groups: wanted };
 }
 
+export function duplicates(tabs) {
+  const byUrl = new Map();
+  for (const tab of tabs) {
+    const url = urlOf(tab);
+    if (!domainOf(url)) continue;
+    if (!byUrl.has(url)) byUrl.set(url, []);
+    byUrl.get(url).push(tab);
+  }
+  const copies = [...byUrl.values()].filter((same) => same.length > 1);
+  const keeperFirst = (a, b) => b.pinned - a.pinned || b.active - a.active;
+  return {
+    all: new Set(copies.flat().map((t) => t.id)),
+    extra: copies.flatMap((same) => [...same].sort(keeperFirst).slice(1).filter((t) => !t.pinned).map((t) => t.id)),
+  };
+}
+
+export const loneTabs = (tabs, groups, made) =>
+  groups
+    .filter((group) => made[group.id] === group.title)
+    .map((group) => tabs.filter((t) => t.groupId === group.id))
+    .filter((members) => members.length === 1)
+    .map(([tab]) => tab.id);
+
 export function originalOrder(tabs, snapshot) {
   const rank = new Map();
   const used = new Set();

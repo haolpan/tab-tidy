@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { colorOf, domainOf, isOurs, originalOrder, plan, NO_GROUP } from '../extension/grouping.js';
+import { colorOf, domainOf, duplicates, isOurs, loneTabs, originalOrder, plan, NO_GROUP } from '../extension/grouping.js';
 
-const tab = (id, url, extra) => ({ id, url, groupId: NO_GROUP, pinned: false, ...extra });
+const tab = (id, url, extra) => ({ id, url, groupId: NO_GROUP, pinned: false, active: false, ...extra });
 
 test('domainOf keeps only web pages and drops www', () => {
   assert.equal(domainOf('https://www.github.com/a'), 'github.com');
@@ -62,4 +62,19 @@ test('originalOrder matches by address when a restart changed tab ids', () => {
   const snapshot = [{ id: 1, url: 'https://z.com' }, { id: 2, url: 'https://a.com' }];
   const now = [tab(2, 'https://z.com'), tab(1, 'https://a.com')];
   assert.deepEqual(originalOrder(now, snapshot).map((t) => t.id), [2, 1]);
+});
+
+test('duplicates need the exact same address and keep the pinned or active copy', () => {
+  const result = duplicates([
+    tab(1, 'https://a.com/x'), tab(2, 'https://a.com/x', { active: true }), tab(3, 'https://a.com/x?page=2'),
+    tab(4, 'https://a.com/x#part'), tab(5, 'https://b.com/'), tab(6, 'https://b.com/', { pinned: true }),
+    tab(7, 'chrome://newtab/'), tab(8, 'chrome://newtab/'),
+  ]);
+  assert.deepEqual([...result.all].sort(), [1, 2, 5, 6]);
+  assert.deepEqual(result.extra, [1, 5]);
+});
+
+test('loneTabs finds only its own groups that are down to one tab', () => {
+  const tabs = [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://b.com', { groupId: 8 })];
+  assert.deepEqual(loneTabs(tabs, [{ id: 7, title: 'a.com' }, { id: 8, title: 'b.com' }], { 7: 'a.com' }), [1]);
 });
