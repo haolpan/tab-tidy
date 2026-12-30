@@ -23,7 +23,9 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 ## Close and save
 
 - The toolbar button, or **Alt+Shift+S** (**Option+Shift+S** on a Mac), saves the page you're on and closes it. A tick on the icon confirms it. Pinned and internal pages are left open. To get it back, use **Move back to tabs**.
-- A tab you haven't opened for 7 days or more is marked **Idle**, with the number of days.
+- A tab you haven't opened for 3 days or more shows the number of days, such as **3d**, under its icon.
+- **Search** filters open tabs, saved pages and recently closed pages by title or address. **Enter** opens the first match.
+- **Recently closed** lists up to 10 pages from Chrome's own history of closed tabs, leaving out pages that are open or saved. Click one to reopen it.
 - **Close duplicates** compares full addresses, including query strings and fragments. Pinned tabs are kept. Otherwise, an active copy takes priority, followed by the most recently used copy.
 - **Save** and **Save all** store one entry per address before closing the selected tabs.
 - Click a saved title to open it and keep the entry. **Move back to tabs** opens it in the background and removes the entry.
@@ -37,6 +39,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 | `tabGroups` | Inspect, name, color and move groups |
 | `storage` | Keep saved pages and the information needed to restore tab order |
 | `favicon` | Display site icons through Chrome’s local favicon endpoint |
+| `sessions` | List and reopen recently closed tabs |
 
 Tab Tidy requests no host permissions and does not run in Incognito. It stores saved titles, full URLs and timestamps in Chrome’s local extension storage. Grouping also records tab IDs and URLs so it can restore order across restarts. Successful ungrouping clears that snapshot. Tab Tidy does not send this data to a server.
 

@@ -13,6 +13,11 @@ export function domainOf(url) {
 export const idleDays = (tab, now = Date.now()) =>
   !tab.active && tab.lastAccessed ? Math.max(0, Math.floor((now - tab.lastAccessed) / 86_400_000)) : 0;
 
+export function matches(text, query) {
+  const haystack = text.toLowerCase();
+  return query.toLowerCase().split(/\s+/).every((word) => haystack.includes(word));
+}
+
 export function duplicates(tabs) {
   const byUrl = new Map();
   for (const tab of tabs) {

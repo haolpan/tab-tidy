@@ -69,9 +69,18 @@ export async function removeSaved(key, item) {
   return () => restoreSaved(key, item);
 }
 
+async function leave() {
+  const dashboard = await chrome.tabs.getCurrent();
+  if (history.length === 1 && dashboard && !dashboard.pinned) await chrome.tabs.remove(dashboard.id);
+}
+
 export async function focusTab(tab) {
   await chrome.tabs.update(tab.id, { active: true });
   await chrome.windows.update(tab.windowId, { focused: true });
-  const dashboard = await chrome.tabs.getCurrent();
-  if (history.length === 1 && dashboard && !dashboard.pinned) await chrome.tabs.remove(dashboard.id);
+  await leave();
+}
+
+export async function reopenClosed(tab) {
+  await chrome.sessions.restore(tab.sessionId);
+  await leave();
 }

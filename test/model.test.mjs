@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { matches } from '../extension/shared/tabs.js';
 import { dashboard } from '../extension/newtab/model.js';
 
 const tab = (id, url, extra) => ({ id, url, windowId: 1, groupId: -1, active: false, pinned: false, ...extra });
@@ -40,4 +41,25 @@ test('saved rows accept older entries, sort newest first and ignore malformed or
     'saved:bad': null,
   };
   assert.deepEqual(dashboard([], [], stored).saved.map(([, item]) => item.title), ['B', 'A']);
+});
+
+test('recently closed leaves out open, saved, repeated and internal pages', () => {
+  const tab = (url, sessionId) => ({ url, sessionId, title: url });
+  const sessions = [
+    { tab: tab('https://open.com/', '1') },
+    { tab: tab('https://kept.com/', '2') },
+    { tab: tab('chrome://settings/', '3') },
+    { tab: tab('https://gone.com/', '4') },
+    { window: { tabs: [tab('https://gone.com/', '5'), tab('https://window.com/', '6')] } },
+  ];
+  const stored = { 'saved:https://kept.com/': { url: 'https://kept.com/', title: 'Kept', at: 1 } };
+  const open = [{ id: 1, windowId: 1, url: 'https://open.com/' }];
+  assert.deepEqual(dashboard(open, [], stored, sessions).closed.map((t) => t.sessionId), ['4', '6']);
+});
+
+test('search needs every word, in any order and case', () => {
+  const text = 'Pull requests https://github.com/pulls';
+  assert.ok(matches(text, ''));
+  assert.ok(matches(text, 'GitHub pull'));
+  assert.ok(!matches(text, 'github issues'));
 });

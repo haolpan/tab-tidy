@@ -7,7 +7,20 @@ function isSavedPage([key, item]) {
     key === SAVED_PREFIX + item.url && Boolean(domainOf(item.url));
 }
 
-export function dashboard(tabs, groups, stored) {
+const CLOSED_SHOWN = 10;
+
+function recoverable(sessions, taken) {
+  const found = [];
+  for (const tab of sessions.flatMap((session) => session.tab ?? session.window?.tabs ?? [])) {
+    if (found.length === CLOSED_SHOWN) break;
+    if (!domainOf(tab.url) || taken.has(tab.url)) continue;
+    taken.add(tab.url);
+    found.push(tab);
+  }
+  return found;
+}
+
+export function dashboard(tabs, groups, stored, sessions = []) {
   const byDomain = new Map();
   for (const tab of tabs) {
     const domain = !tab.pinned && domainOf(urlOf(tab));
@@ -17,6 +30,7 @@ export function dashboard(tabs, groups, stored) {
   }
   const sites = [...byDomain].sort(([a], [b]) => a.localeCompare(b));
   const saved = Object.entries(stored).filter(isSavedPage).sort(([, a], [, b]) => b.at - a.at);
+  const closed = recoverable(sessions, new Set([...tabs.map(urlOf), ...saved.map(([, item]) => item.url)]));
   const copies = duplicates(tabs);
   const extraIds = new Set(copies.extra);
   const state = stored[GROUPING_KEY];
@@ -26,6 +40,7 @@ export function dashboard(tabs, groups, stored) {
   return {
     sites,
     saved,
+    closed,
     copies: { all: copies.all, extra: extraIds },
     extraTabs: tabs.filter((tab) => extraIds.has(tab.id)),
     grouped,
@@ -33,6 +48,7 @@ export function dashboard(tabs, groups, stored) {
     layout: JSON.stringify([
       sites.map(([domain, members]) => [domain, members.map((tab) => tab.id)]),
       saved.map(([key]) => key),
+      closed.map((tab) => tab.sessionId),
     ]),
   };
 }

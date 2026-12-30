@@ -1,19 +1,20 @@
 import { dashboard } from './model.js';
-import { $, greet, notify, plural, render, showError } from './view.js';
+import { $, applySearch, greet, notify, openFirstMatch, plural, render, showError } from './view.js';
 
 let grouped = false;
 let revision = 0;
 
 async function refresh() {
   const request = ++revision;
-  const [tabs, groups, stored] = await Promise.all([
+  const [tabs, groups, stored, sessions] = await Promise.all([
     chrome.tabs.query({ windowType: 'normal' }),
     chrome.tabGroups.query({}),
     chrome.storage.local.get(null),
+    chrome.sessions.getRecentlyClosed(),
   ]);
 
   if (request !== revision) return;
-  const model = dashboard(tabs, groups, stored);
+  const model = dashboard(tabs, groups, stored, sessions);
   grouped = model.grouped;
   render(model);
 }
@@ -58,6 +59,10 @@ async function arrange(groupTabs) {
 
 $('group').onclick = () => arrange(!grouped);
 $('regroup').onclick = () => arrange(true);
+$('search').oninput = applySearch;
+$('search').onkeydown = (event) => {
+  if (event.key === 'Enter' && !event.isComposing) openFirstMatch();
+};
 
 document.addEventListener('visibilitychange', scheduleRender);
 chrome.tabs.onActivated.addListener(scheduleRender);
@@ -71,6 +76,7 @@ chrome.tabs.onUpdated.addListener((id, change) => {
 chrome.tabGroups.onUpdated.addListener(scheduleRender);
 chrome.tabGroups.onRemoved.addListener(scheduleRender);
 chrome.storage.local.onChanged.addListener(scheduleRender);
+chrome.sessions.onChanged.addListener(scheduleRender);
 
 $('version').textContent = `Tab Tidy ${chrome.runtime.getManifest().version}`;
 greet();

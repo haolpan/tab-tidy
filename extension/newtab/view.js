@@ -1,6 +1,8 @@
 import { colorOf } from '../shared/grouping.js';
-import { idleDays, urlOf } from '../shared/tabs.js';
-import { closeTabs, focusTab, moveBack, removeSaved, saveTabs } from './actions.js';
+import { idleDays, matches, urlOf } from '../shared/tabs.js';
+import { closeTabs, focusTab, moveBack, removeSaved, reopenClosed, saveTabs } from './actions.js';
+
+const IDLE_DAYS = 3;
 
 const ICONS = {
   back: 'M19 12H5M11 6l-6 6 6 6',
@@ -83,28 +85,35 @@ function favicon(pageUrl) {
   return el('img', { src: src.href, alt: '', width: 16, height: 16 });
 }
 
+function searchable(node, title, url) {
+  node.dataset.text = `${title} ${url}`;
+  return node;
+}
+
 function tabRow(tab, copies) {
   const url = urlOf(tab);
   const title = tab.title || url;
   const copy = copies.all.has(tab.id);
   const badge = copies.extra.has(tab.id) ? 'Extra copy' : 'Keeping';
   const idle = idleDays(tab);
+  const unused = idle >= IDLE_DAYS ? `Not opened for ${idle} days` : '';
   const link = el('button', {
     type: 'button', className: 'title', textContent: title,
-    title: `${title}\n${url}`, onclick: action(() => focusTab(tab)),
+    title: [title, url, unused].filter(Boolean).join('\n'), onclick: action(() => focusTab(tab)),
   });
   const save = iconButton('save', 'Save for later and close', `Save "${title}" for later and close it`,
     action(() => saveTabs([tab]), `Saved "${title}" for later.`));
   const close = iconButton('close', 'Close tab', `Close "${title}"`,
     action(() => closeTabs([tab]), `Closed "${title}".`));
-  return animated(el('li', { className: copy ? 'dupe' : '' },
-    favicon(url),
+  const icon = el('span', { className: 'icon' }, favicon(url));
+  if (unused) icon.append(el('span', { className: 'age', textContent: `${idle}d`, role: 'img', ariaLabel: unused, title: unused }));
+  return animated(searchable(el('li', { className: copy ? 'dupe' : '' },
+    icon,
     keyed(link, `title:${tab.id}`),
     ...(copy ? [el('span', { className: 'badge', textContent: badge })] : []),
-    ...(idle >= 7 ? [el('span', { className: 'age', textContent: `Idle ${idle} days` })] : []),
     keyed(save, `save:${tab.id}`),
     keyed(close, `close:${tab.id}`),
-  ), `tab-${tab.id}`, 'row');
+  ), title, url), `tab-${tab.id}`, 'row');
 }
 
 function card(name, members, color, copies, ...extras) {
@@ -144,17 +153,39 @@ function savedRow([key, item]) {
     action(() => moveBack(key, item), `Moved "${title}" back to your tabs.`));
   const remove = iconButton('close', 'Remove from list', `Remove "${title}"`,
     action(() => removeSaved(key, item), `Removed "${title}".`));
-  return animated(el('li', {},
+  return animated(searchable(el('li', {},
     favicon(url),
     keyed(link, `link:${key}`),
     keyed(back, `back:${key}`),
     keyed(remove, `remove:${key}`),
-  ), `saved-${item.at}`, 'row');
+  ), title, url), `saved-${item.at}`, 'row');
+}
+
+function closedRow(tab) {
+  const { url, sessionId } = tab;
+  const title = tab.title || url;
+  const link = el('button', {
+    type: 'button', className: 'title', textContent: title,
+    title: `${title}\n${url}`, onclick: action(() => reopenClosed(tab)),
+  });
+  return animated(searchable(el('li', {}, favicon(url), keyed(link, `closed:${sessionId}`)), title, url), `closed-${sessionId}`, 'row');
+}
+
+export function applySearch() {
+  const query = $('search').value.trim();
+  for (const row of document.querySelectorAll('li[data-text]')) row.hidden = !matches(row.dataset.text, query);
+  for (const node of document.querySelectorAll('#open article')) node.hidden = !node.querySelector('li:not([hidden])');
+  document.body.classList.toggle('searching', Boolean(query));
+  $('nomatch').hidden = !query || Boolean(document.querySelector('li[data-text]:not([hidden])'));
+}
+
+export function openFirstMatch() {
+  if ($('search').value.trim()) document.querySelector('li[data-text]:not([hidden]) :is(.title, a)')?.click();
 }
 
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-function draw({ sites, saved, copies, extraTabs }) {
+function draw({ sites, saved, closed, copies, extraTabs }) {
   const tabCount = sites.reduce((sum, [, members]) => sum + members.length, 0);
   const several = sites.filter(([, members]) => members.length > 1);
   const singles = sites.filter(([, members]) => members.length === 1).flatMap(([, members]) => members);
@@ -183,6 +214,9 @@ function draw({ sites, saved, copies, extraTabs }) {
       ? saved.map(savedRow)
       : [el('li', { className: 'empty', textContent: 'Nothing saved yet. The bookmark button on a tab keeps it here and closes it.' })]),
   );
+  $('closed').hidden = !closed.length;
+  $('recent').replaceChildren(...closed.map(closedRow));
+  applySearch();
   if (focused) {
     const others = document.querySelectorAll(sameKind);
     const next = others[Math.min(position, others.length - 1)];
