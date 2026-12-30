@@ -1,82 +1,60 @@
-# Working on Tabs by Site
+# Contributing to Tabs by Site
 
-Keep the extension focused on organizing, closing and saving tabs. These guidelines apply to human contributors and coding agents.
+[Report a bug](https://github.com/haolpan/tabs-by-site/issues/new) with your Chrome version, the steps to reproduce it, what you expected and what happened. Please hide private tab titles and addresses in screenshots.
 
-## Where to make a change
+Have a feature in mind? Open an issue first so we can discuss how it helps people find, close or save tabs.
 
-Only `extension/` ships to Chrome. Keep tests, documentation and local tooling outside it.
+## Try a change
 
-| Location under `extension/` | Responsibility |
-| --- | --- |
-| `manifest.json` | Chrome version, permissions, security policy and entry points |
-| `background.js` | Register worker listeners, serialize requests and retry failed operations |
-| `background/organize.js` | Apply grouping plans through Chrome and persist the restore snapshot |
-| `background/save.js` | Save and close the current page from the toolbar button or page menu |
-| `background/menu.js` | Add the right-click menu items for pages and the toolbar icon |
-| `shared/tabs.js` | Interpret tab URLs, idle time, search matches, address hints and duplicate keepers |
-| `shared/saved.js` | Define how a saved page is stored |
-| `shared/newtab.js` | Decide when a new tab shows Chrome's own page |
-| `shared/grouping.js` | Plan groups, determine ownership and reconstruct tab order |
-| `newtab.html`, `newtab/styles.css` | Page structure, themes, layout and motion |
-| `newtab/index.js` | Subscribe to browser events, refresh the page and send grouping requests |
-| `newtab/model.js` | Derive the dashboard and button state from tabs, groups and stored data |
-| `newtab/actions.js` | Perform tab and saved-page actions and return their Undo functions |
-| `newtab/view.js` | Render controls, messages, keyboard focus and transitions |
+1. Fork the repository, clone your fork and create a branch.
+2. In a separate Chrome profile, go to `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select your clone's `extension/` folder.
+3. Open a few sample tabs. After each change, reload the extension at `chrome://extensions` and open a new tab.
 
-## Design rules
+## Check your work
 
-- Use plain JavaScript modules. Keep `shared/` and `newtab/model.js` independent of the DOM and Chrome so their logic can run in Node.
-- Only change groups created by Tabs by Site. Every other group belongs to the user.
-- Keep group planning in one place. The dashboard and worker must agree on which tabs can join a group. Only an explicit user action may reorder tabs.
-- Verify tab IDs, URLs and pinned state before closing. Store a page before closing it, and reopen it before removing its saved copy during Undo.
-- Keep data local. Treat titles and URLs as untrusted. Use text nodes, check URL schemes and keep executable code inside the extension. Explain any permission changes in the README.
-- Register worker listeners at module scope. Chrome may stop the worker between events. Keep durable state in `chrome.storage.local` and handle failures when replying to the page.
-- Preserve existing storage keys. Each `saved:<full URL>` holds a title, URL and timestamp (`at`). The `grouping` key holds the original order (`snapshot`), tracked group titles by ID (`made`) and an optional `restoring` flag. `chromeEveryTab` is true when every new tab should show the Chrome New Tab page. Test older entries before changing the format.
+Run **`npm run check`** from the repository root with Node.js 22 or newer and Chrome installed. It runs both test suites without an install step.
 
-## Verify a change
+- `npm test` checks the logic and documentation.
+- `npm run verify` clicks through the extension in a temporary Chrome profile. Set `CHROME` to the browser executable if needed.
 
-Use Node.js 22 or later and Google Chrome. There is nothing to install.
+For visual changes, run `npm run look` and review the light, dark and narrow screenshots it produces. If you change the toolbar, right-click menus or background worker, try those changes by hand too.
 
-```sh
-git config core.hooksPath .githooks
-npm run check
-```
-
-The first line turns on the git hooks, once per clone. `npm run check` is the same command the hooks and GitHub run:
-
-| Command | What it proves |
-| --- | --- |
-| `npm test` | Logic, with simulated Chrome APIs, and the rules of this repository |
-| `npm run verify` | The real extension in a throwaway headless Chrome, clicked like a user would |
-
-`browser/checks.mjs` never touches your own Chrome profile or tabs. Set `CHROME` if Chrome is installed somewhere unusual. It does not cover the right-click menus, the toolbar button or restarting the worker, so check those by hand in a disposable profile when you change them.
-
-Checks only catch what they were written for. After a change to how the page looks or behaves, also look at it:
-
-- `npm run look` fills a throwaway Chrome with sample tabs and saves light, dark and narrow screenshots. It prints their paths. Open them.
-- To try something the checks do not, write a temporary script outside the repository that imports `launch` from `browser/chrome.mjs`, then click, read the page and take screenshots with it.
+To run `npm run check` automatically before each push, use `git config core.hooksPath .githooks` once per clone.
 
 ## Mistakes become checks
 
-When something goes wrong, or the owner corrects you, fix it and make it unable to happen again. Use the strongest level that works:
+For a bug fix, reproduce the problem with a test that fails before the fix and passes afterward. Use `test/` for logic and `browser/checks.mjs` for interactions that need Chrome.
 
-1. Change the code so the mistake cannot be written.
-2. Add a rule check in `test/repo.test.mjs` or a hook, with a message that says what to do instead.
-3. Add a test in `test/` or a journey in `browser/checks.mjs`.
-4. Write it down here, only for judgment calls.
+## Submit a pull request
 
-Put the mistake back and watch the new check fail before you keep it.
+Open a pull request against `main`. Explain what changes for users and how you tested it. Include a screenshot for visible changes. Contributor pull requests need one approval and a passing `check` on GitHub.
 
-| Mistake that happened | What stops it now |
+<details>
+<summary>Where to change the code</summary>
+
+Only `extension/` ships to Chrome. All paths below are relative to it.
+
+| Files | What they handle |
 | --- | --- |
-| Logic tests passed while the page was broken in Chrome | `npm run verify` |
-| A closed tab did not show in Recently closed | A journey in `browser/checks.mjs` |
-| A long saved list pushed Recently closed off screen | A journey in `browser/checks.mjs` |
-| A double click threw away Undo | A journey in `browser/checks.mjs` |
-| The page crashed before a new permission was granted | `test/page.test.mjs` |
-| A group created by the user was treated as a site group | A journey in `browser/checks.mjs` |
-| Undo brought tabs back without their group | A journey in `browser/checks.mjs` |
-| The docs fell behind the code | `test/repo.test.mjs` |
-| A change was published although a check had failed | `.githooks/pre-push` |
+| `manifest.json` | Permissions, Chrome version and entry points |
+| `background.js`, `background/menu.js` | Browser events, toolbar and menus |
+| `background/organize.js`, `background/save.js` | Grouping, restoring tab order and saving pages |
+| `shared/grouping.js`, `shared/tabs.js` | Group plans, duplicate detection and search |
+| `shared/saved.js`, `shared/newtab.js` | Saved entries and new tab preferences |
+| `newtab.html`, `newtab/styles.css` | Layout, themes and motion |
+| `newtab/index.js`, `newtab/model.js` | Refreshing the page and deciding what to show |
+| `newtab/view.js`, `newtab/actions.js` | Rendering, keyboard controls, tab actions and Undo |
 
-Review the staged diff before committing. Keep browser profiles, screenshots, temporary scripts and personal settings out of the package and commits. Report what you actually tested and any remaining limitations.
+Keep shared logic and the page model independent of Chrome and the DOM. Register background listeners at module scope so they work when Chrome restarts the worker.
+
+</details>
+
+<details>
+<summary>Protect tabs and saved pages</summary>
+
+- Keep grouping decisions in `shared/grouping.js`. Only reorganize groups the extension created, and only reorder tabs when asked.
+- Check tab IDs, addresses and pinned state before closing. Save a page before closing it. During Undo, reopen it before deleting its saved copy.
+- Keep data local. Render titles as text, validate URL schemes and explain permission changes in the README.
+- Keep older entries readable in `chrome.storage.local`. Each `saved:` key ends with the full URL and stores the title, URL and save time (`at`). The `grouping` record holds the original order (`snapshot`), groups the extension created (`made`) and an optional `restoring` flag. When `chromeEveryTab` is true, new tabs show Chrome's own page.
+
+</details>
