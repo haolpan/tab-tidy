@@ -11,7 +11,7 @@ Only `extension/` ships to Chrome. Keep tests, documentation and local tooling o
 | `manifest.json` | Chrome version, permissions, security policy and entry points |
 | `background.js` | Register worker listeners, serialize requests and retry failed operations |
 | `background/organize.js` | Apply grouping plans through Chrome and persist the restore snapshot |
-| `background/save.js` | Save and close the current page from the toolbar button |
+| `background/save.js` | Save and close the current page from the toolbar button or page menu |
 | `background/menu.js` | Add the right-click menu items for pages and the toolbar icon |
 | `shared/tabs.js` | Interpret tab URLs, idle time, search matches, address hints and duplicate keepers |
 | `shared/saved.js` | Define how a saved page is stored |
@@ -30,7 +30,7 @@ Only `extension/` ships to Chrome. Keep tests, documentation and local tooling o
 - Verify tab IDs, URLs and pinned state before closing. Store a page before closing it, and reopen it before removing its saved copy during Undo.
 - Keep data local. Treat titles and URLs as untrusted. Use text nodes, check URL schemes and keep executable code inside the extension. Explain any permission changes in the README.
 - Register worker listeners at module scope. Chrome may stop the worker between events. Keep durable state in `chrome.storage.local` and handle failures when replying to the page.
-- Preserve existing storage keys. Each `saved:<full URL>` holds a title, URL and timestamp (`at`). The `grouping` key holds the original order (`snapshot`), tracked group titles by ID (`made`) and an optional `restoring` flag. Test older entries before changing the format.
+- Preserve existing storage keys. Each `saved:<full URL>` holds a title, URL and timestamp (`at`). The `grouping` key holds the original order (`snapshot`), tracked group titles by ID (`made`) and an optional `restoring` flag. `chromeEveryTab` is true when every new tab should show the Chrome New Tab page. Test older entries before changing the format.
 
 ## Verify a change
 

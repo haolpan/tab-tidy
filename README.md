@@ -29,7 +29,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 
 ## Close and save
 
-- **Right-click a page** and choose **Save for later and close**.
+- **Right-click a page** and choose **Save for later and close**. Pinned tabs are left open.
 - The toolbar button, or **Alt+Shift+S** (**Option+Shift+S** on a Mac), saves the page you're on and closes it. A tick on the icon confirms it. Pinned and internal pages are left open. To get it back, use **Move back to tabs**.
 - A tab you haven't opened for 3 days or more shows the number of days, such as **3d**, under its icon.
 - **Search** filters open tabs, saved pages and recently closed pages by title or address. **Enter** opens the first match.
@@ -38,7 +38,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 - **Close duplicates** compares full addresses, including query strings and fragments. Pinned tabs are kept. Otherwise, an active copy takes priority, followed by the most recently used copy.
 - **Save** and **Save all** store one entry per address before closing the selected tabs.
 - Click a saved title to open it and keep the entry. **Move back to tabs** opens it in the background and removes the entry.
-- A page you save, close or bring back flies to its new place and glows: blue for saved, red for closed and green for open again. With **Reduce motion** turned on, nothing moves.
+- A page you save, close or bring back flies to its new place and glows: coral for saved, grey for closed and green for open again. With **Reduce motion** turned on, nothing moves.
 - **Undo** is available for the latest close, save, move back or removal for about ten seconds. Reopening a URL cannot recover form drafts, page history or group membership.
 
 ## Permissions and privacy
@@ -47,7 +47,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 | --- | --- |
 | `tabs` | Read titles and addresses to display, group and compare tabs |
 | `tabGroups` | Inspect, name, color and move groups |
-| `storage` | Keep saved pages and the information needed to restore tab order |
+| `storage` | Keep saved pages, the new tab page choice and the information needed to restore tab order |
 | `favicon` | Display site icons through Chrome’s local favicon endpoint |
 | `sessions` | List and reopen recently closed tabs |
 | `contextMenus` | Add Save for later to the page's right-click menu, and the new tab choice to the icon's |

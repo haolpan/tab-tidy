@@ -58,8 +58,10 @@ async function arrange(groupTabs) {
   }
 }
 
+const cameBack = () => performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+
 async function handOver() {
-  if (!chrome.contextMenus || new URLSearchParams(location.search).has('open')) return false;
+  if (!chrome.contextMenus || new URLSearchParams(location.search).has('open') || cameBack()) return false;
   const [tabs, stored, self] = await Promise.all([
     chrome.tabs.query({ windowType: 'normal' }),
     chrome.storage.local.get(CHROME_PAGE_KEY),

@@ -20,14 +20,9 @@ export function isOurs(group, tabs, made = {}) {
 
 export function plan(tabs, groups, made = {}) {
   const ours = new Map(groups.filter((g) => isOurs(g, tabs, made)).map((g) => [g.id, g.title]));
-  const byDomain = new Map();
-  for (const tab of tabs) {
-    if (tab.pinned || (tab.groupId !== NO_GROUP && !ours.has(tab.groupId))) continue;
-    const domain = domainOf(urlOf(tab));
-    if (!domain) continue;
-    if (!byDomain.has(domain)) byDomain.set(domain, []);
-    byDomain.get(domain).push(tab);
-  }
+  const free = tabs.filter((tab) =>
+    !tab.pinned && (tab.groupId === NO_GROUP || ours.has(tab.groupId)) && domainOf(urlOf(tab)));
+  const byDomain = Map.groupBy(free, (tab) => domainOf(urlOf(tab)));
 
   const wanted = [];
   const ungroup = [];

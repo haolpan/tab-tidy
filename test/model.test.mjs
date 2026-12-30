@@ -89,3 +89,12 @@ test('an address hint does not repeat the site name', () => {
   const tabs = [1, 2].map((id) => ({ id, url: `https://b.com/${id}`, title: 'Page' }));
   assert.deepEqual([...addressHints(tabs).values()], ['1', '2']);
 });
+
+test('a long shared address still shows where two hints differ, with or without www', () => {
+  const slug = 'a-very-long-shared-page-name-that-goes-on-';
+  const tabs = [`https://www.a.com/${slug}part-1`, `https://a.com/${slug}part-2`]
+    .map((url, id) => ({ id, url, title: 'Page' }));
+  const [one, two] = addressHints(tabs).values();
+  assert.ok(one.startsWith('…') && one.endsWith('part-1') && one.length < 30, one);
+  assert.ok(two.endsWith('part-2'), two);
+});

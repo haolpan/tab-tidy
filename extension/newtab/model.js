@@ -20,27 +20,11 @@ function recoverable(sessions, taken) {
   return found;
 }
 
-function copiesTogether(members) {
-  const byUrl = new Map();
-  for (const tab of members) {
-    const url = urlOf(tab);
-    if (!byUrl.has(url)) byUrl.set(url, []);
-    byUrl.get(url).push(tab);
-  }
-  return [...byUrl.values()].flat();
-}
-
 export function dashboard(tabs, groups, stored, sessions = []) {
-  const byDomain = new Map();
-  for (const tab of tabs) {
-    const domain = !tab.pinned && domainOf(urlOf(tab));
-    if (!domain) continue;
-    if (!byDomain.has(domain)) byDomain.set(domain, []);
-    byDomain.get(domain).push(tab);
-  }
-  const sites = [...byDomain]
+  const listed = tabs.filter((tab) => !tab.pinned && domainOf(urlOf(tab)));
+  const sites = [...Map.groupBy(listed, (tab) => domainOf(urlOf(tab)))]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([domain, members]) => [domain, copiesTogether(members)]);
+    .map(([domain, members]) => [domain, [...Map.groupBy(members, urlOf).values()].flat()]);
   const saved = Object.entries(stored).filter(isSavedPage).sort(([, a], [, b]) => b.at - a.at);
   const closed = recoverable(sessions, new Set([...tabs.map(urlOf), ...saved.map(([, item]) => item.url)]));
   const copies = duplicates(tabs);

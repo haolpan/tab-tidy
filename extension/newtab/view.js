@@ -50,11 +50,15 @@ export function showError(error) {
 }
 
 function action(run, message) {
+  let running = false;
   return async () => {
+    if (running) return;
+    running = true;
     try {
       const undo = await run();
       if (message) notify(message, undo);
     } catch (error) {
+      running = false;
       showError(error);
     }
   };
@@ -259,7 +263,7 @@ function draw({ sites, saved, closed, copies, hints, extraTabs }) {
   if (focused) {
     const others = document.querySelectorAll(sameKind);
     const next = others[Math.min(position, others.length - 1)];
-    (document.querySelector(`[data-focus="${CSS.escape(focused)}"]`) ?? next)?.focus();
+    (document.querySelector(`[data-focus="${CSS.escape(focused)}"]`) ?? next)?.focus({ preventScroll: true });
   }
 }
 
