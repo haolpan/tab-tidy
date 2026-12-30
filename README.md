@@ -7,6 +7,7 @@ A small Chrome extension.
 - Tabs with exactly the same address are highlighted, and one button closes the extra copies.
 - "Save all" puts every tab from a site in the saved list.
 - Closing, saving and removing can all be undone.
+- Wide windows get two columns, and the page follows Chrome's light or dark mode.
 
 ## Install
 

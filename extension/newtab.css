@@ -12,7 +12,7 @@
   --dupe-ink: light-dark(#7a5200, #ffd873);
 }
 
-body { margin: 0 auto; max-width: 1080px; padding: 48px 32px 96px; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+body { margin: 0 auto; max-width: 1080px; padding: 32px 32px 96px; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -61,8 +61,8 @@ li:not(.empty):hover, li:focus-within { background: var(--hover); }
 li.dupe { background: var(--dupe); }
 .badge { flex: none; font-size: 12px; font-weight: 600; color: var(--dupe-ink); }
 li img { flex: none; }
-.title, li a { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; color: inherit; }
-.title { background: none; border: 0; padding: 7px 0; }
+.title, li a { flex: 1; min-width: 0; margin: 7px 0; overflow: hidden; overflow-wrap: anywhere; line-height: 1.35; text-align: left; color: inherit; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.title { background: none; border: 0; padding: 0; }
 li a { text-decoration: none; }
 li a:hover, .title:hover { color: var(--accent); }
 
@@ -83,6 +83,12 @@ li.empty { padding: 0 10px 10px; }
 .undo { flex: none; padding: 0; border: 0; background: none; color: light-dark(#a9bdff, #2546c4); font-weight: 700; }
 
 footer { margin-top: 32px; font-size: 12px; color: var(--muted); }
+
+@media (min-width: 1200px) {
+  body { max-width: 1480px; }
+  #open:has(> article + article) { display: block; columns: 2; column-gap: 12px; }
+  #open:has(> article + article) article { break-inside: avoid; margin-bottom: 12px; }
+}
 
 @media (max-width: 860px) {
   main { grid-template-columns: minmax(0, 1fr); }

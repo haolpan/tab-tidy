@@ -101,7 +101,7 @@ function tabRow(tab, copies) {
   const badge = copies.extra.includes(tab.id) ? 'Extra copy' : 'Keeping';
   return animated(el('li', { className: copy ? 'dupe' : '' },
     favicon(tab.url),
-    keyed(el('button', { type: 'button', className: 'title', textContent: title, title: tab.url, onclick: () => focusTab(tab) }), `title:${tab.id}`),
+    keyed(el('button', { type: 'button', className: 'title', textContent: title, title: `${title}\n${tab.url}`, onclick: () => focusTab(tab) }), `title:${tab.id}`),
     ...(copy ? [el('span', { className: 'badge', textContent: badge })] : []),
     keyed(iconButton('save', `Save "${title}" for later and close it`, () => saveTabs([tab], `Saved "${title}" for later.`)), `save:${tab.id}`),
     keyed(iconButton('close', `Close "${title}"`, () => closeTabs([tab], `Closed "${title}".`)), `close:${tab.id}`),
@@ -157,7 +157,7 @@ function savedRow([key, item]) {
   return animated(el('li', { className: item.done ? 'done' : '' },
     box,
     favicon(item.url),
-    keyed(el('a', { href: item.url, textContent: item.title, title: item.url }), `link:${key}`),
+    keyed(el('a', { href: item.url, textContent: item.title, title: `${item.title}\n${item.url}` }), `link:${key}`),
     keyed(iconButton('close', `Remove "${item.title}"`, () => removeSaved(key, item)), `remove:${key}`),
   ), `saved-${item.at}`, 'row');
 }
