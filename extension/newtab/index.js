@@ -10,7 +10,7 @@ async function refresh() {
     chrome.tabs.query({ windowType: 'normal' }),
     chrome.tabGroups.query({}),
     chrome.storage.local.get(null),
-    chrome.sessions.getRecentlyClosed(),
+    chrome.sessions?.getRecentlyClosed(),
   ]);
 
   if (request !== revision) return;
@@ -76,7 +76,7 @@ chrome.tabs.onUpdated.addListener((id, change) => {
 chrome.tabGroups.onUpdated.addListener(scheduleRender);
 chrome.tabGroups.onRemoved.addListener(scheduleRender);
 chrome.storage.local.onChanged.addListener(scheduleRender);
-chrome.sessions.onChanged.addListener(scheduleRender);
+chrome.sessions?.onChanged.addListener(scheduleRender);
 
 $('version').textContent = `Tab Tidy ${chrome.runtime.getManifest().version}`;
 greet();
