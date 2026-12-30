@@ -120,8 +120,10 @@ function tabRow(tab, copies) {
 function card(name, members, color, copies, ...extras) {
   const node = el('article', {},
     el('header', {},
-      el('h2', { textContent: name }),
-      el('span', { className: 'count', textContent: members.length }),
+      el('span', { className: 'tab' },
+        el('h2', { textContent: name }),
+        el('span', { className: 'count', textContent: members.length }),
+      ),
       ...extras,
     ),
     el('ul', {}, ...members.map((tab) => tabRow(tab, copies))),

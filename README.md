@@ -12,7 +12,7 @@ Keep the unpacked folder in place. Removing the extension clears its local stora
 
 ## Choose your new tab page
 
-- **Chrome New Tab page →**, at the top right, shows the Chrome New Tab page in that tab only. Open a new tab, or press Back, to return.
+- **Chrome New Tab page**, at the top right, shows the Chrome New Tab page in that tab only. Open a new tab, or press Back, to return.
 - To get the Chrome New Tab page on every new tab, right-click the Tab Tidy icon and untick **Show Tab Tidy on new tabs**. Tick it there to come back.
 - On the Chrome New Tab page, clicking the icon (or **Alt+Shift+S**) opens Tab Tidy. **Open Tab Tidy** in the right-click menu does the same from anywhere.
 - When no web tabs are open (pinned tabs don't count), a new tab shows the Chrome New Tab page even with the setting on.
