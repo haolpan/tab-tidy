@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "verify": "node --test browser/checks.mjs",
+    "check": "npm test && npm run verify"
   }
 }

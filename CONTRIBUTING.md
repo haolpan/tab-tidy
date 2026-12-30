@@ -34,12 +34,41 @@ Only `extension/` ships to Chrome. Keep tests, documentation and local tooling o
 
 ## Verify a change
 
-Use a current Node.js LTS release. Run `node --test` and `git diff --check`. Add a regression test for each bug. The Node tests use simulated Chrome APIs for failure cases, so also check affected behavior in a disposable Chrome profile.
+Use Node.js 22 or later and Google Chrome. There is nothing to install.
 
-1. Load the unpacked extension. Check the extension card and the new tab console for errors.
-2. Open two tabs each from two sites, a pinned tab and a personal group. Group, open another matching tab, group again and ungroup. Check the order, pinned tab and personal group.
-3. Try Save all, Move back, Remove and Close duplicates. Check Undo after each, including when an address was already saved.
-4. For page changes, check keyboard focus, tooltips, light and dark modes, and windows above and below 1200 pixels wide.
-5. For worker changes, stop and restart the worker between grouping and ungrouping. Confirm that the restore order survives.
+```sh
+git config core.hooksPath .githooks
+npm run check
+```
+
+The first line turns on the git hooks, once per clone. `npm run check` is the same command the hooks and GitHub run:
+
+| Command | What it proves |
+| --- | --- |
+| `npm test` | Logic, with simulated Chrome APIs, and the rules of this repository |
+| `npm run verify` | The real extension in a throwaway headless Chrome, clicked like a user would |
+
+`browser/checks.mjs` never touches your own Chrome profile or tabs. Set `CHROME` if Chrome is installed somewhere unusual. It does not cover the right-click menus, the toolbar button, the look of the page or restarting the worker, so check those by hand in a disposable profile when you change them.
+
+## Mistakes become checks
+
+When something goes wrong, or the owner corrects you, fix it and make it unable to happen again. Use the strongest level that works:
+
+1. Change the code so the mistake cannot be written.
+2. Add a rule check in `test/repo.test.mjs` or a hook, with a message that says what to do instead.
+3. Add a test in `test/` or a journey in `browser/checks.mjs`.
+4. Write it down here, only for judgment calls.
+
+Put the mistake back and watch the new check fail before you keep it.
+
+| Mistake that happened | What stops it now |
+| --- | --- |
+| Logic tests passed while the page was broken in Chrome | `npm run verify` |
+| A closed tab did not show in Recently closed | A journey in `browser/checks.mjs` |
+| A long saved list pushed Recently closed off screen | A journey in `browser/checks.mjs` |
+| A double click threw away Undo | A journey in `browser/checks.mjs` |
+| The page crashed before a new permission was granted | `test/page.test.mjs` |
+| The docs fell behind the code | `test/repo.test.mjs` |
+| A change was published although a check had failed | `.githooks/pre-push` |
 
 Review the staged diff before committing. Keep browser profiles, screenshots, temporary scripts and personal settings out of the package and commits. Report what you actually tested and any remaining limitations.
