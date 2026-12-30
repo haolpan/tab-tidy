@@ -87,3 +87,7 @@ No account needed. Saved titles, full addresses, save times, settings and tab or
 </details>
 
 [Notes for running and editing the code](CONTRIBUTING.md)
+
+## License
+
+[MIT](LICENSE). Use it, change it or share your own version. Just keep the copyright and license notice.
