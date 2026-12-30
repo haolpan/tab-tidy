@@ -86,6 +86,7 @@ function favicon(pageUrl) {
 }
 
 function searchable(node, title, url) {
+  node.dataset.url = url;
   node.dataset.text = `${title} ${url}`;
   return node;
 }
@@ -185,6 +186,35 @@ export function openFirstMatch() {
 
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
+const FLIGHT = 0.5;
+const GLOW = 1;
+const pageNames = new Map();
+const arrivals = new Map();
+let places = new Map();
+
+function choreograph() {
+  const rows = [...document.querySelectorAll('li[data-url]')];
+  const open = rows.filter((row) => row.closest('#open')).map((row) => row.dataset.url);
+  const repeated = new Set(open.filter((url, index) => open.indexOf(url) !== index));
+  const next = new Map();
+  for (const row of rows) {
+    const { url } = row.dataset;
+    if (next.has(url) || repeated.has(url)) continue;
+    const zone = row.closest('#open') ? 'open' : row.parentElement.id;
+    next.set(url, zone);
+    if (!pageNames.has(url)) pageNames.set(url, pageNames.size);
+    row.style.viewTransitionName = `page-${pageNames.get(url)}`;
+    if (places.has(url) && places.get(url) !== zone) arrivals.set(url, { zone, at: performance.now() });
+    const arrival = arrivals.get(url);
+    const age = arrival && (performance.now() - arrival.at) / 1000;
+    if (arrival?.zone !== zone || age > FLIGHT + GLOW) continue;
+    row.style.viewTransitionClass = `row fly to-${zone}`;
+    row.style.setProperty('--delay', `${FLIGHT - age}s`);
+    row.classList.add('landed', `to-${zone}`);
+  }
+  places = next;
+}
+
 function draw({ sites, saved, closed, copies, extraTabs }) {
   const tabCount = sites.reduce((sum, [, members]) => sum + members.length, 0);
   const several = sites.filter(([, members]) => members.length > 1);
@@ -216,6 +246,7 @@ function draw({ sites, saved, closed, copies, extraTabs }) {
   );
   $('closed').hidden = !closed.length;
   $('recent').replaceChildren(...closed.map(closedRow));
+  choreograph();
   applySearch();
   if (focused) {
     const others = document.querySelectorAll(sameKind);
@@ -226,6 +257,20 @@ function draw({ sites, saved, closed, copies, extraTabs }) {
 
 let shown;
 let latest;
+let moving;
+
+function paint() {
+  const model = latest;
+  const same = shown === undefined || shown === model.layout;
+  shown = model.layout;
+  if (same) return draw(model);
+  moving = document.startViewTransition(() => draw(model));
+  moving.ready.catch(() => {});
+  moving.finished.finally(() => {
+    moving = undefined;
+    if (latest !== model) paint();
+  });
+}
 
 export function render(model) {
   latest = model;
@@ -234,8 +279,5 @@ export function render(model) {
     $('regroup').hidden = !model.loose;
     $('regroup').textContent = `Group ${plural(model.loose, 'new tab')}`;
   }
-
-  if (shown === undefined || shown === model.layout) draw(model);
-  else document.startViewTransition(() => draw(latest)).ready.catch(() => {});
-  shown = model.layout;
+  if (!moving) paint();
 }
