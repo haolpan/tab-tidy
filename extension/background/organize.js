@@ -66,7 +66,7 @@ async function organize(state) {
 export async function groupTabs() {
   let state = await readState();
   const tabs = await normalTabs();
-  if (!state || !(await ourGroupIds(state.made, tabs)).size) {
+  if (!state || !(await ourGroupIds(state.made)).size) {
     const snapshot = tabs.map((t) => ({ id: t.id, url: maskSecrets(urlOf(t)) }));
     state = { snapshot, made: {} };
     await chrome.storage.local.set({ [GROUPING_KEY]: state });
@@ -74,9 +74,9 @@ export async function groupTabs() {
   await organize(state);
 }
 
-async function ourGroupIds(made, tabs) {
+async function ourGroupIds(made) {
   const groups = await chrome.tabGroups.query({});
-  return new Set(groups.filter((g) => isOurs(g, tabs, made)).map((g) => g.id));
+  return new Set(groups.filter((g) => isOurs(g, made)).map((g) => g.id));
 }
 
 async function restoreWindow(windowId, ordered, failures) {
@@ -101,7 +101,7 @@ export async function ungroupTabs() {
   await chrome.storage.local.set({ [GROUPING_KEY]: { ...state, restoring: true } });
   const failures = [];
   const tabs = await normalTabs();
-  const ours = await ourGroupIds(state.made, tabs);
+  const ours = await ourGroupIds(state.made);
   const grouped = tabs.filter((t) => ours.has(t.groupId)).map((t) => t.id);
   if (grouped.length) await attempt(failures, () => chrome.tabs.ungroup(grouped));
 
@@ -114,7 +114,7 @@ export async function ungroupTabs() {
 export async function summary() {
   const [state, tabs] = await Promise.all([readState(), normalTabs()]);
   if (!state) return { groups: 0, tabs: 0 };
-  const ours = await ourGroupIds(state.made, tabs);
+  const ours = await ourGroupIds(state.made);
   return { groups: ours.size, tabs: tabs.filter((t) => ours.has(t.groupId)).length };
 }
 

@@ -111,6 +111,32 @@ scenario('grouping sorts the tab bar and ungrouping restores it', ['b.test/1', '
   await until(async () => (await order(page)).join() === before.join(), 'the old order');
 });
 
+scenario('a hand-made group keeps its name, colour and tabs, and has its own card', ['b.test/1', 'a.test/1', 'a.test/2', 'a.test/3', 'b.test/2'], async (page) => {
+  const groupId = await page.run(async () => {
+    const tabs = await chrome.tabs.query({});
+    const id = await chrome.tabs.group({ tabIds: tabs.filter((t) => /a\.test\/1|b\.test\/1/.test(t.url)).map((t) => t.id) });
+    await chrome.tabGroups.update(id, { title: 'a.test', color: 'grey' });
+    return id;
+  });
+  const theirs = () => page.run(async (id) => {
+    const { title, color } = await chrome.tabGroups.get(id);
+    return [title, color, ...(await chrome.tabs.query({ groupId: id })).map((t) => t.url.slice(7))];
+  }, groupId);
+  const before = await theirs();
+  const cards = () => page.run(() => [...document.querySelectorAll('#open article')].map((card) =>
+    [card.querySelector('h2').textContent, ...[...card.querySelectorAll('li')].map((li) => li.dataset.url.slice(7))].join(' ')));
+  const expected = ['a.test b.test/1 a.test/1', 'a.test a.test/2 a.test/3', 'Everything else b.test/2'];
+  await until(async () => JSON.stringify(await cards()) === JSON.stringify(expected), 'a card for the hand-made group');
+  for (const label of ['Ungroup tab bar', 'Group tab bar']) {
+    await page.click('#group');
+    await until(() => page.run((text) => !document.querySelector('#group').disabled && document.querySelector('#group').textContent === text, label), label);
+    assert.deepEqual(await theirs(), before);
+  }
+  await page.click(`${row('#open', 'a.test/1')} .act.close`);
+  await page.click('.undo');
+  await until(async () => (await theirs()).includes('a.test/1'), 'Undo to put the tab back in its group');
+});
+
 scenario('search outlines the row that Enter opens', ['a.test/1', 'b.test/1'], async (page) => {
   await page.click('#search');
   await page.run(() => {

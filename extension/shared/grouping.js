@@ -12,14 +12,15 @@ function recorded(group, made) {
   return Object.hasOwn(made, group.id) && made[group.id] === group.title;
 }
 
-export function isOurs(group, tabs, made = {}) {
-  if (recorded(group, made)) return true;
-  return Boolean(group.title) && tabs.some((t) =>
-    t.groupId === group.id && domainOf(urlOf(t)) === group.title);
+export function isOurs(group, made = {}) {
+  return recorded(group, made) || (Boolean(group.title) &&
+    group.color === colorOf(group.title) && Object.values(made).includes(group.title));
 }
 
+export const userGroups = (groups, made) => groups.filter((group) => !isOurs(group, made));
+
 export function plan(tabs, groups, made = {}) {
-  const ours = new Map(groups.filter((g) => isOurs(g, tabs, made)).map((g) => [g.id, g.title]));
+  const ours = new Map(groups.filter((g) => isOurs(g, made)).map((g) => [g.id, g.title]));
   const free = tabs.filter((tab) =>
     !tab.pinned && (tab.groupId === NO_GROUP || ours.has(tab.groupId)) && domainOf(urlOf(tab)));
   const byDomain = Map.groupBy(free, (tab) => domainOf(urlOf(tab)));

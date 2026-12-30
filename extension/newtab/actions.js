@@ -1,10 +1,16 @@
+import { GROUPING_KEY, userGroups } from '../shared/grouping.js';
 import { savedEntry } from '../shared/saved.js';
 import { duplicates, urlOf } from '../shared/tabs.js';
+
+async function userGroupIds() {
+  const [groups, stored] = await Promise.all([chrome.tabGroups.query({}), chrome.storage.local.get(GROUPING_KEY)]);
+  return new Set(userGroups(groups, stored[GROUPING_KEY]?.made).map((group) => group.id));
+}
 
 async function verifyTabs(tabs, checkDuplicates = false) {
   const current = await chrome.tabs.query({ windowType: 'normal' });
   const byId = new Map(current.map((tab) => [tab.id, tab]));
-  const extra = checkDuplicates && new Set(duplicates(current).extra);
+  const extra = checkDuplicates && new Set(duplicates(current, await userGroupIds()).extra);
   for (const tab of tabs) {
     const live = byId.get(tab.id);
     if (!live || live.pinned || urlOf(live) !== urlOf(tab) || (extra && !extra.has(tab.id))) {
@@ -16,8 +22,9 @@ async function verifyTabs(tabs, checkDuplicates = false) {
 async function reopen(tabs) {
   for (const tab of tabs) {
     const url = urlOf(tab);
-    await chrome.tabs.create({ url, windowId: tab.windowId, active: false })
+    const made = await chrome.tabs.create({ url, windowId: tab.windowId, active: false })
       .catch(() => chrome.tabs.create({ url, active: false }));
+    if (tab.groupId >= 0) await chrome.tabs.group({ tabIds: made.id, groupId: tab.groupId }).catch(() => {});
   }
 }
 

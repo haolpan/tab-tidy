@@ -18,6 +18,7 @@ function setup() {
   };
   globalThis.chrome = {
     storage: { local },
+    tabGroups: { async query() { return []; } },
     tabs: {
       async query() { return [...tabs.values()]; },
       async get(id) { return tabs.get(id); },

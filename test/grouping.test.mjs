@@ -33,12 +33,14 @@ test('leaves hand-made groups alone', () => {
   assert.deepEqual(plan(tabs, [{ id: 7, title: 'Work' }]), { ungroup: [], groups: [] });
 });
 
-test('recognises its own groups, including ones left by an earlier version', () => {
-  const tabs = [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://nodejs.org', { groupId: 8 })];
-  assert.equal(isOurs({ id: 7, title: 'a.com' }, tabs), true);
-  assert.equal(isOurs({ id: 8, title: 'Node.js' }, tabs), false);
-  assert.equal(isOurs({ id: 9, title: 'gone.com' }, tabs, { 9: 'gone.com' }), true);
-  assert.equal(isOurs({ id: 9, title: 'My stuff' }, tabs, { 9: 'gone.com' }), false);
+test('owns only the groups it made, even after a restart changed their ids', () => {
+  const made = { 9: 'gone.com', 3: '' };
+  assert.equal(isOurs({ id: 7, title: 'a.com', color: colorOf('a.com') }), false);
+  assert.equal(isOurs({ id: 9, title: 'gone.com' }, made), true);
+  assert.equal(isOurs({ id: 9, title: 'My stuff' }, made), false);
+  assert.equal(isOurs({ id: 40, title: 'gone.com', color: colorOf('gone.com') }, made), true);
+  assert.equal(isOurs({ id: 41, title: 'gone.com', color: 'grey' }, made), false);
+  assert.equal(isOurs({ id: 42, title: '', color: colorOf('') }, made), false);
 });
 
 test('reuses its own group and releases a tab that navigated elsewhere', () => {
@@ -48,6 +50,7 @@ test('reuses its own group and releases a tab that navigated elsewhere', () => {
       tab(3, 'https://a.com'), tab(4, 'https://other.com', { groupId: 7 }),
     ],
     [{ id: 7, title: 'a.com' }],
+    { 7: 'a.com' },
   );
   assert.deepEqual(result.groups, [{ domain: 'a.com', groupId: 7, add: [3] }]);
   assert.deepEqual(result.ungroup, [4]);
@@ -80,6 +83,11 @@ test('duplicates keep the copy used most recently', () => {
   assert.deepEqual(result.extra, [1]);
 });
 
+test('duplicates never pick a tab out of a hand-made group', () => {
+  const tabs = [tab(1, 'https://a.com/x', { groupId: 5 }), tab(2, 'https://a.com/x', { active: true }), tab(3, 'https://a.com/x', { groupId: 6 })];
+  assert.deepEqual(duplicates(tabs, new Set([5, 6])).extra, [2]);
+});
+
 test('looseTabs counts, per window, the tabs that could still join a group', () => {
   const tabs = [
     tab(1, 'https://a.com', { windowId: 1, groupId: 7 }), tab(2, 'https://a.com', { windowId: 1, groupId: 7 }),
@@ -97,7 +105,7 @@ test('loneTabs finds only its own groups that are down to one tab', () => {
 test('a missing group title is not evidence of ownership', () => {
   const tabs = [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://a.com')];
   const groups = [{ id: 7 }];
-  assert.equal(isOurs(groups[0], tabs), false);
+  assert.equal(isOurs(groups[0]), false);
   assert.deepEqual(loneTabs(tabs, groups), []);
   assert.deepEqual(plan(tabs, groups), { ungroup: [], groups: [] });
 });

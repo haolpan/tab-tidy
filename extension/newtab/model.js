@@ -1,4 +1,4 @@
-import { GROUPING_KEY, isOurs, looseTabs } from '../shared/grouping.js';
+import { GROUPING_KEY, isOurs, looseTabs, userGroups } from '../shared/grouping.js';
 import { SAVED_PREFIX } from '../shared/saved.js';
 import { addressHints, domainOf, duplicates, urlOf } from '../shared/tabs.js';
 
@@ -28,28 +28,34 @@ function recoverable(sessions, tabs, saved) {
 
 export function dashboard(tabs, groups, stored, sessions = []) {
   const listed = tabs.filter((tab) => !tab.pinned && domainOf(urlOf(tab)));
-  const sites = [...Map.groupBy(listed, (tab) => domainOf(urlOf(tab)))]
+  const state = stored[GROUPING_KEY];
+  const own = new Map(userGroups(groups, state?.made).map((group) => [group.id, group]));
+  const clustered = (members) => [...Map.groupBy(members, urlOf).values()].flat();
+  const theirs = [...Map.groupBy(listed.filter((tab) => own.has(tab.groupId)), (tab) => tab.groupId)]
+    .map(([id, members]) => [own.get(id), clustered(members)]);
+  const sites = [...Map.groupBy(listed.filter((tab) => !own.has(tab.groupId)), (tab) => domainOf(urlOf(tab)))]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([domain, members]) => [domain, [...Map.groupBy(members, urlOf).values()].flat()]);
+    .map(([domain, members]) => [domain, clustered(members)]);
   const saved = Object.entries(stored).filter(isSavedPage).sort(([, a], [, b]) => b.at - a.at);
   const closed = recoverable(sessions, tabs, saved);
-  const copies = duplicates(tabs);
+  const copies = duplicates(tabs, new Set(own.keys()));
   const extraIds = new Set(copies.extra);
-  const state = stored[GROUPING_KEY];
-  const grouped = Boolean(state && (state.restoring || groups.some((g) => isOurs(g, tabs, state.made))));
+  const grouped = Boolean(state && (state.restoring || groups.some((g) => isOurs(g, state.made))));
   const loose = grouped && !state.restoring ? looseTabs(tabs, groups, state.made).length : 0;
 
   return {
+    theirs,
     sites,
     saved,
     closed,
     openTabs: new Map(tabs.map((tab) => [urlOf(tab), tab])),
     copies: { all: copies.all, extra: extraIds },
-    hints: addressHints(sites.flatMap(([, members]) => members)),
+    hints: addressHints(listed),
     extraTabs: tabs.filter((tab) => extraIds.has(tab.id)),
     grouped,
     loose,
     layout: JSON.stringify([
+      theirs.map(([group, members]) => [group.id, group.title, group.color, members.map((tab) => tab.id)]),
       sites.map(([domain, members]) => [domain, members.map((tab) => tab.id)]),
       saved.map(([key]) => key),
       closed.map((tab) => tab.sessionId),

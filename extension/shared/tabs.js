@@ -41,12 +41,13 @@ export function addressHints(tabs) {
   return hints;
 }
 
-export function duplicates(tabs) {
+export function duplicates(tabs, userGroupIds = new Set()) {
+  const held = (tab) => tab.pinned || userGroupIds.has(tab.groupId);
   const copies = [...Map.groupBy(webTabs(tabs), urlOf).values()].filter((same) => same.length > 1);
   const keeperFirst = (a, b) =>
-    b.pinned - a.pinned || b.active - a.active || (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0);
+    held(b) - held(a) || b.active - a.active || (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0);
   return {
     all: new Set(copies.flat().map((t) => t.id)),
-    extra: copies.flatMap((same) => [...same].sort(keeperFirst).slice(1).filter((t) => !t.pinned).map((t) => t.id)),
+    extra: copies.flatMap((same) => [...same].sort(keeperFirst).slice(1).filter((t) => !held(t)).map((t) => t.id)),
   };
 }

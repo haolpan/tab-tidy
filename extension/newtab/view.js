@@ -1,5 +1,5 @@
 import { colorOf } from '../shared/grouping.js';
-import { idleDays, matches, urlOf } from '../shared/tabs.js';
+import { domainOf, idleDays, matches, urlOf } from '../shared/tabs.js';
 import { closeTabs, focusTab, moveBack, removeSaved, reopenClosed, restoreClosed, saveTabs } from './actions.js';
 
 const IDLE_DAYS = 3;
@@ -128,7 +128,7 @@ function tabRow(tab, { copies, hints }) {
   ), title, url), `tab-${tab.id}`, 'row');
 }
 
-function card(name, members, color, notes, ...extras) {
+function card(key, name, members, color, notes, ...extras) {
   const node = el('article', {},
     el('header', {},
       el('span', { className: 'tab' },
@@ -140,17 +140,22 @@ function card(name, members, color, notes, ...extras) {
     el('ul', {}, ...members.map((tab) => tabRow(tab, notes))),
   );
   node.dataset.color = color;
-  return animated(node, `site-${name}`, 'card');
+  return animated(node, `site-${key}`, 'card');
 }
 
-function siteCard([domain, members], notes) {
+function actionCard(key, name, from, members, color, notes) {
   const count = plural(members.length, 'tab');
-  const saveAll = button('quiet', 'Save all', `Save all ${count} from ${domain} for later and close them`,
-    action(() => saveTabs(members), `Saved ${count} from ${domain} for later.`));
-  const closeAll = button('quiet danger', 'Close all', `Close all ${count} from ${domain}`,
-    action(() => closeTabs(members), `Closed ${count} from ${domain}.`));
-  return card(domain, members, colorOf(domain), notes,
-    el('span', { className: 'all' }, keyed(saveAll, `saveall:${domain}`), keyed(closeAll, `all:${domain}`)));
+  const saveAll = button('quiet', 'Save all', `Save all ${count} from ${from} for later and close them`,
+    action(() => saveTabs(members), `Saved ${count} from ${from} for later.`));
+  const closeAll = button('quiet danger', 'Close all', `Close all ${count} from ${from}`,
+    action(() => closeTabs(members), `Closed ${count} from ${from}.`));
+  return card(key, name, members, color, notes,
+    el('span', { className: 'all' }, keyed(saveAll, `saveall:${key}`), keyed(closeAll, `all:${key}`)));
+}
+
+function groupCard([group, members], notes) {
+  const name = group.title || 'Untitled group';
+  return actionCard(`group:${group.id}`, name, `your "${name}" group`, members, group.color, notes);
 }
 
 export function greet() {
@@ -249,8 +254,10 @@ function choreograph() {
   places = next;
 }
 
-function draw({ sites, saved, closed, openTabs, copies, hints, extraTabs }) {
-  const tabCount = sites.reduce((sum, [, members]) => sum + members.length, 0);
+function draw({ theirs, sites, saved, closed, openTabs, copies, hints, extraTabs }) {
+  const all = [...theirs, ...sites].flatMap(([, members]) => members);
+  const tabCount = all.length;
+  const siteCount = new Set(all.map((tab) => domainOf(urlOf(tab)))).size;
   const several = sites.filter(([, members]) => members.length > 1);
   const singles = sites.filter(([, members]) => members.length === 1).flatMap(([, members]) => members);
 
@@ -258,7 +265,7 @@ function draw({ sites, saved, closed, openTabs, copies, hints, extraTabs }) {
   const sameKind = `[data-focus^="${focused?.split(':')[0]}:"]`;
   const position = [...document.querySelectorAll(sameKind)].indexOf(document.activeElement);
   $('summary').textContent = tabCount
-    ? `${plural(tabCount, 'tab')} on ${plural(sites.length, 'site')}`
+    ? `${plural(tabCount, 'tab')} on ${plural(siteCount, 'site')}`
     : 'All tidy';
   $('dedupe').hidden = !extraTabs.length;
   $('dedupe').textContent = `Close ${plural(extraTabs.length, 'duplicate')}`;
@@ -267,8 +274,11 @@ function draw({ sites, saved, closed, openTabs, copies, hints, extraTabs }) {
     `Closed ${plural(extraTabs.length, 'duplicate')}. One copy of each is still open.`,
   );
   const notes = { copies, hints };
-  const cards = several.map((site) => siteCard(site, notes));
-  if (singles.length) cards.push(card('Everything else', singles, 'grey', notes));
+  const cards = [
+    ...theirs.map((group) => groupCard(group, notes)),
+    ...several.map(([domain, members]) => actionCard(domain, domain, domain, members, colorOf(domain), notes)),
+  ];
+  if (singles.length) cards.push(card('else', 'Everything else', singles, 'grey', notes));
   $('open').replaceChildren(
     ...(cards.length
       ? cards

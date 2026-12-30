@@ -24,7 +24,8 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 - Each window gets its own A–Z groups for sites with at least two tabs. Subdomains stay separate except for a leading `www.`.
 - New tabs stay where you opened them. **Group new tabs** appears when loose tabs can join or form groups.
 - **Ungroup tab bar** restores the previous order, with new tabs at the end. Restoration is best effort if tabs changed after grouping.
-- Pinned tabs stay put. A group named after a site it contains counts as a Tab Tidy group, even if you created it manually. Give personal groups a distinct name.
+- Groups you made yourself are left as they are. Each shows as its own card under its own name, and grouping or ungrouping never renames them or moves tabs into or out of them. They may slide along the tab bar to make room.
+- Pinned tabs stay put.
 - When one tab remains in a group Tab Tidy recorded, Tab Tidy ungroups it without moving the tab.
 
 ## Close and save
@@ -37,11 +38,11 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 - Click a saved page that is already open and Tab Tidy switches to it. While you search, the outlined row is the one **Enter** opens.
 - **Recently closed** lists up to 10 pages from Chrome's own history of closed tabs, leaving out pages you have opened again since. Saving a page does not list it there as well. Click one to reopen it and go to it, or use the arrow to put it back and stay on Tab Tidy.
 - Copies of a page sit next to each other. Tabs on one site that share a title but not an address show the differing part underneath.
-- **Close duplicates** compares full addresses, including query strings and fragments. Pinned tabs are kept. Otherwise, an active copy takes priority, followed by the most recently used copy.
+- **Close duplicates** compares full addresses, including query strings and fragments. Pinned tabs and tabs in your own groups are kept. Otherwise, an active copy takes priority, followed by the most recently used copy.
 - **Save** and **Save all** store one entry per address before closing the selected tabs.
 - Click a saved title to open it and keep the entry. **Move back to tabs** opens it in the background and removes the entry.
 - A page you save, close or bring back flies to its new place and glows: coral for saved, grey for closed and green for open again. With **Reduce motion** turned on, nothing moves.
-- **Undo** is available for the latest close, save, move back or removal for about ten seconds. Reopening a URL cannot recover form drafts, page history or group membership.
+- **Undo** is available for the latest close, save, move back or removal for about ten seconds. Reopening a URL cannot recover form drafts or page history, or rebuild a group once its last tab has closed.
 
 ## Permissions and privacy
 
