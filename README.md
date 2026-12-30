@@ -6,6 +6,7 @@ A small Chrome extension.
 - The new tab page lists open tabs by site so you can close them, or save them for later.
 - Tabs with exactly the same address are highlighted, and one button closes the extra copies.
 - "Save all" puts every tab from a site in the saved list.
+- A saved page can be moved back to your tabs, or removed.
 - Closing, saving and removing can all be undone.
 - Wide windows get two columns, and the page follows Chrome's light or dark mode.
 

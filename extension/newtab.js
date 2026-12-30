@@ -2,7 +2,7 @@ import { colorOf, domainOf, duplicates, urlOf } from './grouping.js';
 
 const PREFIX = 'saved:';
 const svg = (path) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
-const ICONS = { save: svg('M6 4h12v16l-6-4-6 4z'), close: svg('M6 6l12 12M18 6L6 18') };
+const ICONS = { back: svg('M19 12H5M11 6l-6 6 6 6'), save: svg('M6 4h12v16l-6-4-6 4z'), close: svg('M6 6l12 12M18 6L6 18') };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, props = {}, ...children) {
@@ -25,8 +25,8 @@ function keyed(node, key) {
 const button = (className, text, label, onclick) =>
   el('button', { type: 'button', className, textContent: text, ariaLabel: label, onclick });
 
-function iconButton(icon, label, onclick) {
-  return el('button', { type: 'button', className: `act ${icon}`, innerHTML: ICONS[icon], ariaLabel: label, title: icon === 'save' ? 'Save for later' : 'Close', onclick });
+function iconButton(icon, hint, label, onclick) {
+  return el('button', { type: 'button', className: `act ${icon}`, innerHTML: ICONS[icon], ariaLabel: label, title: hint, onclick });
 }
 
 let expiry;
@@ -67,13 +67,22 @@ async function saveTabs(tabs, message) {
   const now = Date.now();
   await chrome.storage.local.set(Object.fromEntries(tabs.map((tab, i) => {
     const url = urlOf(tab);
-    return [PREFIX + url, { title: tab.title || url, url, done: false, at: now + i }];
+    return [PREFIX + url, { title: tab.title || url, url, at: now + i }];
   })));
   await chrome.tabs.remove(tabs.map((t) => t.id));
   notify(message, async () => {
     await chrome.storage.local.remove(keys.filter((key) => !(key in before)));
     await chrome.storage.local.set(before);
     await reopen(tabs);
+  });
+}
+
+async function moveBack(key, item) {
+  const tab = await chrome.tabs.create({ url: item.url, active: false });
+  await chrome.storage.local.remove(key);
+  notify(`Moved "${item.title}" back to your tabs.`, async () => {
+    await chrome.storage.local.set({ [key]: item });
+    await chrome.tabs.remove(tab.id).catch(() => {});
   });
 }
 
@@ -96,20 +105,21 @@ async function focusTab(tab) {
 }
 
 function tabRow(tab, copies) {
-  const title = tab.title || tab.url;
+  const url = urlOf(tab);
+  const title = tab.title || url;
   const copy = copies.all.has(tab.id);
   const badge = copies.extra.includes(tab.id) ? 'Extra copy' : 'Keeping';
   return animated(el('li', { className: copy ? 'dupe' : '' },
-    favicon(tab.url),
-    keyed(el('button', { type: 'button', className: 'title', textContent: title, title: `${title}\n${tab.url}`, onclick: () => focusTab(tab) }), `title:${tab.id}`),
+    favicon(url),
+    keyed(el('button', { type: 'button', className: 'title', textContent: title, title: `${title}\n${url}`, onclick: () => focusTab(tab) }), `title:${tab.id}`),
     ...(copy ? [el('span', { className: 'badge', textContent: badge })] : []),
-    keyed(iconButton('save', `Save "${title}" for later and close it`, () => saveTabs([tab], `Saved "${title}" for later.`)), `save:${tab.id}`),
-    keyed(iconButton('close', `Close "${title}"`, () => closeTabs([tab], `Closed "${title}".`)), `close:${tab.id}`),
+    keyed(iconButton('save', 'Save for later', `Save "${title}" for later and close it`, () => saveTabs([tab], `Saved "${title}" for later.`)), `save:${tab.id}`),
+    keyed(iconButton('close', 'Close', `Close "${title}"`, () => closeTabs([tab], `Closed "${title}".`)), `close:${tab.id}`),
   ), `tab-${tab.id}`, 'row');
 }
 
 function card(name, members, color, copies, ...extras) {
-  const node = el('article', { id: `site-${name}` },
+  const node = el('article', {},
     el('header', {},
       el('h2', { textContent: name }),
       el('span', { className: 'count', textContent: members.length }),
@@ -131,14 +141,6 @@ function siteCard([domain, members], copies) {
     el('span', { className: 'all' }, keyed(saveAll, `saveall:${domain}`), keyed(closeAll, `all:${domain}`)));
 }
 
-function chip(name, count, color) {
-  const node = button('chip', name, `${name}, ${plural(count, 'tab')}`,
-    () => document.getElementById(`site-${name}`).scrollIntoView());
-  node.append(el('span', { className: 'count', textContent: count }));
-  node.dataset.color = color;
-  return keyed(node, `chip:${name}`);
-}
-
 function greet() {
   const now = new Date();
   const part = now.getHours() < 12 ? 'morning' : now.getHours() < 18 ? 'afternoon' : 'evening';
@@ -147,17 +149,11 @@ function greet() {
 }
 
 function savedRow([key, item]) {
-  const box = keyed(el('input', {
-    type: 'checkbox',
-    checked: item.done,
-    ariaLabel: `Done: ${item.title}`,
-    onchange: () => chrome.storage.local.set({ [key]: { ...item, done: box.checked } }),
-  }), `done:${key}`);
-  return animated(el('li', { className: item.done ? 'done' : '' },
-    box,
+  return animated(el('li', {},
     favicon(item.url),
     keyed(el('a', { href: item.url, textContent: item.title, title: `${item.title}\n${item.url}` }), `link:${key}`),
-    keyed(iconButton('close', `Remove "${item.title}"`, () => removeSaved(key, item)), `remove:${key}`),
+    keyed(iconButton('back', 'Move back to tabs', `Move "${item.title}" back to tabs`, () => moveBack(key, item)), `back:${key}`),
+    keyed(iconButton('close', 'Remove', `Remove "${item.title}"`, () => removeSaved(key, item)), `remove:${key}`),
   ), `saved-${item.at}`, 'row');
 }
 
@@ -174,7 +170,7 @@ async function render() {
 
   const byDomain = new Map();
   for (const tab of tabs) {
-    const domain = !tab.pinned && domainOf(tab.url);
+    const domain = !tab.pinned && domainOf(urlOf(tab));
     if (!domain) continue;
     if (!byDomain.has(domain)) byDomain.set(domain, []);
     byDomain.get(domain).push(tab);
@@ -182,7 +178,7 @@ async function render() {
   const sites = [...byDomain].sort(([a], [b]) => a.localeCompare(b));
   const saved = Object.entries(stored)
     .filter(([key]) => key.startsWith(PREFIX))
-    .sort(([, a], [, b]) => a.done - b.done || b.at - a.at);
+    .sort(([, a], [, b]) => b.at - a.at);
   const tabCount = sites.reduce((sum, [, members]) => sum + members.length, 0);
   const several = sites.filter(([, members]) => members.length > 1);
   const singles = sites.filter(([, members]) => members.length === 1).flatMap(([, members]) => members);
@@ -199,9 +195,6 @@ async function render() {
     $('dedupe').textContent = `Close ${plural(copies.extra.length, 'duplicate')}`;
     const cards = several.map((site) => siteCard(site, copies));
     if (singles.length) cards.push(card('Everything else', singles, 'grey', copies));
-    const chips = several.map(([domain, members]) => chip(domain, members.length, colorOf(domain)));
-    if (singles.length) chips.push(chip('Everything else', singles.length, 'grey'));
-    $('sites').replaceChildren(...(chips.length > 1 ? chips : []));
     $('open').replaceChildren(
       ...(cards.length
         ? cards
