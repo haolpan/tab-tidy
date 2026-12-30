@@ -55,6 +55,7 @@ li { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0
 li:not(.empty):hover, li:has(:focus-visible) { background: var(--hover); }
 li.dupe { background: var(--dupe); }
 .badge { flex: none; font-size: 0.75rem; font-weight: 600; color: var(--dupe-ink); }
+.age { flex: none; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 li img { flex: none; }
 .title, li a { flex: 1; min-width: 0; margin: 0; border: solid transparent; border-width: 6px 0; overflow: hidden; overflow-wrap: anywhere; line-height: 1.35; text-align: left; color: inherit; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .title { background: none; padding: 0; }

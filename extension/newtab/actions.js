@@ -1,5 +1,5 @@
+import { savedEntry } from '../shared/saved.js';
 import { duplicates, urlOf } from '../shared/tabs.js';
-import { SAVED_PREFIX } from './model.js';
 
 async function verifyTabs(tabs, checkDuplicates = false) {
   const current = await chrome.tabs.query({ windowType: 'normal' });
@@ -29,10 +29,7 @@ export async function closeTabs(tabs, { checkDuplicates = false } = {}) {
 
 export async function saveTabs(tabs) {
   const now = Date.now();
-  const entries = Object.fromEntries(tabs.map((tab, index) => {
-    const url = urlOf(tab);
-    return [SAVED_PREFIX + url, { title: tab.title || url, url, at: now + index }];
-  }));
+  const entries = Object.fromEntries(tabs.map((tab, index) => savedEntry(tab, now + index)));
   const keys = Object.keys(entries);
   await verifyTabs(tabs);
   const before = await chrome.storage.local.get(keys);

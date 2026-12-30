@@ -22,6 +22,8 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 
 ## Close and save
 
+- The toolbar button, or **Alt+Shift+S** (**Option+Shift+S** on a Mac), saves the page you're on and closes it. A tick on the icon confirms it. Pinned and internal pages are left open. To get it back, use **Move back to tabs**.
+- A tab you haven't opened for 7 days or more is marked **Idle**, with the number of days.
 - **Close duplicates** compares full addresses, including query strings and fragments. Pinned tabs are kept. Otherwise, an active copy takes priority, followed by the most recently used copy.
 - **Save** and **Save all** store one entry per address before closing the selected tabs.
 - Click a saved title to open it and keep the entry. **Move back to tabs** opens it in the background and removes the entry.

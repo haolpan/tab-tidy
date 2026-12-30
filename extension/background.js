@@ -1,4 +1,5 @@
 import { groupTabs, releaseLoneTabs, summary, ungroupTabs } from './background/organize.js';
+import { saveAndClose } from './background/save.js';
 
 async function retry(job, attempts = 4) {
   for (;;) {
@@ -40,6 +41,20 @@ function tidyLoneTabs() {
     await releaseLoneTabs();
   });
 }
+
+async function flash(saved) {
+  await chrome.action.setBadgeBackgroundColor({ color: saved ? '#188038' : '#5f6368' });
+  await chrome.action.setBadgeText({ text: saved ? '✓' : '!' });
+  setTimeout(() => chrome.action.setBadgeText({ text: '' }), 1500);
+}
+
+chrome.action.onClicked.addListener(async (tab) => {
+  const saved = await saveAndClose(tab).catch((error) => {
+    console.warn('Tab Tidy could not save this page:', error);
+    return false;
+  });
+  await flash(saved);
+});
 
 chrome.tabs.onRemoved.addListener((id, { isWindowClosing }) => {
   if (!isWindowClosing) tidyLoneTabs();

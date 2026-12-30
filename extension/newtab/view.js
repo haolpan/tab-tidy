@@ -1,5 +1,5 @@
 import { colorOf } from '../shared/grouping.js';
-import { urlOf } from '../shared/tabs.js';
+import { idleDays, urlOf } from '../shared/tabs.js';
 import { closeTabs, focusTab, moveBack, removeSaved, saveTabs } from './actions.js';
 
 const ICONS = {
@@ -88,6 +88,7 @@ function tabRow(tab, copies) {
   const title = tab.title || url;
   const copy = copies.all.has(tab.id);
   const badge = copies.extra.has(tab.id) ? 'Extra copy' : 'Keeping';
+  const idle = idleDays(tab);
   const link = el('button', {
     type: 'button', className: 'title', textContent: title,
     title: `${title}\n${url}`, onclick: action(() => focusTab(tab)),
@@ -100,6 +101,7 @@ function tabRow(tab, copies) {
     favicon(url),
     keyed(link, `title:${tab.id}`),
     ...(copy ? [el('span', { className: 'badge', textContent: badge })] : []),
+    ...(idle >= 7 ? [el('span', { className: 'age', textContent: `Idle ${idle} days` })] : []),
     keyed(save, `save:${tab.id}`),
     keyed(close, `close:${tab.id}`),
   ), `tab-${tab.id}`, 'row');

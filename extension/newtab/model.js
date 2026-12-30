@@ -1,7 +1,6 @@
 import { GROUPING_KEY, isOurs, looseTabs } from '../shared/grouping.js';
+import { SAVED_PREFIX } from '../shared/saved.js';
 import { domainOf, duplicates, urlOf } from '../shared/tabs.js';
-
-export const SAVED_PREFIX = 'saved:';
 
 function isSavedPage([key, item]) {
   return key.startsWith(SAVED_PREFIX) && typeof item?.url === 'string' &&

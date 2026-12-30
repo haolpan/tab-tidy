@@ -45,6 +45,7 @@ test('the worker ignores invalid requests and replies if the final status read f
   const event = { addListener() {} };
   chrome.runtime = { id: 'local', onMessage: { addListener(fn) { receive = fn; } } };
   Object.assign(chrome.tabs, { onUpdated: event, onRemoved: event, onDetached: event });
+  chrome.action = { onClicked: event };
   await import('../extension/background.js');
 
   assert.equal(receive(null, { id: 'local' }, assert.fail), undefined);
