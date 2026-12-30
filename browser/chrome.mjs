@@ -33,7 +33,7 @@ export async function launch() {
     response.end(`<title>${request.headers.host}${request.url}</title>ok`);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const profile = await mkdtemp(join(tmpdir(), 'tab-tidy-'));
+  const profile = await mkdtemp(join(tmpdir(), 'tabs-by-site-'));
   const child = spawn(CHROME, [
     '--headless=new', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
     '--no-first-run', '--disable-features=HttpsUpgrades', `--user-data-dir=${profile}`,

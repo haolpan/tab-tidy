@@ -1,4 +1,4 @@
-# Working on Tab Tidy
+# Working on Tabs by Site
 
 Keep the extension focused on organizing, closing and saving tabs. These guidelines apply to human contributors and coding agents.
 
@@ -26,7 +26,7 @@ Only `extension/` ships to Chrome. Keep tests, documentation and local tooling o
 ## Design rules
 
 - Use plain JavaScript modules. Keep `shared/` and `newtab/model.js` independent of the DOM and Chrome so their logic can run in Node.
-- Only change groups Tab Tidy made. Every other group belongs to the user.
+- Only change groups created by Tabs by Site. Every other group belongs to the user.
 - Keep group planning in one place. The dashboard and worker must agree on which tabs can join a group. Only an explicit user action may reorder tabs.
 - Verify tab IDs, URLs and pinned state before closing. Store a page before closing it, and reopen it before removing its saved copy during Undo.
 - Keep data local. Treat titles and URLs as untrusted. Use text nodes, check URL schemes and keep executable code inside the extension. Explain any permission changes in the README.
@@ -74,7 +74,7 @@ Put the mistake back and watch the new check fail before you keep it.
 | A long saved list pushed Recently closed off screen | A journey in `browser/checks.mjs` |
 | A double click threw away Undo | A journey in `browser/checks.mjs` |
 | The page crashed before a new permission was granted | `test/page.test.mjs` |
-| A hand-made group was treated as Tab Tidy's own | A journey in `browser/checks.mjs` |
+| A group created by the user was treated as a site group | A journey in `browser/checks.mjs` |
 | Undo brought tabs back without their group | A journey in `browser/checks.mjs` |
 | The docs fell behind the code | `test/repo.test.mjs` |
 | A change was published although a check had failed | `.githooks/pre-push` |

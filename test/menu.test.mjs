@@ -7,18 +7,30 @@ afterEach(() => { delete globalThis.chrome; });
 
 test('each menu item does its own job', async () => {
   let click;
+  let install;
+  const titles = {};
   const stored = {};
   const opened = [];
   const saved = [];
   const event = { addListener() {} };
   globalThis.chrome = {
-    runtime: { onInstalled: event },
-    contextMenus: { onClicked: { addListener(fn) { click = fn; } } },
-    storage: { local: { async set(values) { Object.assign(stored, values); }, onChanged: event } },
+    runtime: {
+      onInstalled: { addListener(fn) { install = fn; } },
+      getManifest: () => ({ name: 'Tabs by Site' }),
+    },
+    contextMenus: {
+      onClicked: { addListener(fn) { click = fn; } },
+      async removeAll() {},
+      create({ id, title }) { titles[id] = title; },
+    },
+    storage: { local: { async get() { return stored; }, async set(values) { Object.assign(stored, values); }, onChanged: event } },
     tabs: { async create({ url }) { opened.push(url); } },
   };
   addMenus(async (tab) => { saved.push(tab.id); });
 
+  await install();
+  assert.equal(titles.show, 'Show Tabs by Site on new tabs');
+  assert.equal(titles.open, 'Open Tabs by Site');
   await click({ menuItemId: 'show', checked: false });
   assert.equal(stored[CHROME_PAGE_KEY], true);
   await click({ menuItemId: 'show', checked: true });

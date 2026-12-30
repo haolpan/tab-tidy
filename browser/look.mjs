@@ -8,7 +8,7 @@ const pages = [
   'docs.test/getting-started', 'shop.test/basket', 'shop.test/orders', 'flights.test/search', 'hotels.test/rome',
   'news.test/today', 'mail.test/inbox',
 ];
-const folder = await mkdtemp(join(tmpdir(), 'tab-tidy-look-'));
+const folder = await mkdtemp(join(tmpdir(), 'tabs-by-site-look-'));
 const browser = await launch();
 try {
   for (const path of pages) await browser.tab(`http://${path}`);

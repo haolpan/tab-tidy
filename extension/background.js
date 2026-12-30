@@ -18,7 +18,7 @@ let queue = Promise.resolve();
 
 function enqueue(job) {
   const result = queue.then(() => retry(job));
-  queue = result.catch((error) => console.warn('Tab Tidy could not move tabs:', error));
+  queue = result.catch((error) => console.warn('Tabs by Site could not move tabs:', error));
   return result;
 }
 
@@ -52,7 +52,7 @@ async function flash(saved) {
 
 async function savePage(tab) {
   const saved = await saveAndClose(tab).catch((error) => {
-    console.warn('Tab Tidy could not save this page:', error);
+    console.warn('Tabs by Site could not save this page:', error);
     return false;
   });
   await flash(saved);

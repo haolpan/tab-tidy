@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Tab Tidy",
-  "version": "0.29.0",
+  "name": "Tabs by Site",
+  "version": "0.30.0",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "description": "Groups tabs by site on demand, and saves pages for later.",
   "minimum_chrome_version": "125",
@@ -11,7 +11,7 @@
     "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
   },
   "action": {
-    "default_title": "Save this page for later. On the Chrome New Tab page: open Tab Tidy",
+    "default_title": "Save this page for later. On the Chrome New Tab page: open Tabs by Site",
     "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
   },
   "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+S" } } },

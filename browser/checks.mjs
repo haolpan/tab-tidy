@@ -66,7 +66,7 @@ scenario('the arrow reopens a closed tab and stays, the title goes to it', ['a.t
   await page.click(`${row('#recent', 'a.test/1')} .act.back`);
   await shows(page, '#open', ['a.test/1', 'b.test/1']);
   await shows(page, '#recent', []);
-  await until(async () => (await activeUrl(page)).includes('newtab.html'), 'Tab Tidy to stay in front');
+  await until(async () => (await activeUrl(page)).includes('newtab.html'), 'Tabs by Site to stay in front');
   await page.click(`${row('#open', 'a.test/1')} .act.close`);
   await page.click(`${row('#recent', 'a.test/1')} .title`);
   await until(async () => (await activeUrl(page)) === at('a.test/1'), 'the reopened tab to be in front');
@@ -182,7 +182,7 @@ scenario('with no web tabs a new tab shows the Chrome page, and Back returns', [
   const page = await browser.page(`chrome-extension://${browser.id}/newtab.html`);
   await until(() => page.run(() => location.href.startsWith('chrome://new-tab-page')), 'the Chrome New Tab page');
   await page.run(() => history.back());
-  await until(() => page.run(() => location.protocol === 'chrome-extension:'), 'Tab Tidy again');
+  await until(() => page.run(() => location.protocol === 'chrome-extension:'), 'Tabs by Site again');
   await sleep(500);
   assert.ok(await page.run(() => location.protocol === 'chrome-extension:'), 'bounced away again');
 });

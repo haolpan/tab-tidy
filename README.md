@@ -1,6 +1,6 @@
-# Tab Tidy
+# Tabs by Site
 
-Tab Tidy replaces Chrome’s new tab page with a list of open web tabs across normal windows. Browse by site, close duplicates or save pages for later. Tab Tidy runs locally, with no account, build step or external dependencies.
+Tabs by Site replaces Chrome’s new tab page with a list of open web tabs across normal windows. Browse by site, close duplicates or save pages for later. Tabs by Site runs locally, with no account, build step or external dependencies.
 
 ## Install
 
@@ -13,8 +13,8 @@ Keep the unpacked folder in place. Removing the extension clears its local stora
 ## Choose your new tab page
 
 - **Chrome New Tab page**, at the top right, shows the Chrome New Tab page in that tab only. Open a new tab, or press Back, to return.
-- To get the Chrome New Tab page on every new tab, right-click the Tab Tidy icon and untick **Show Tab Tidy on new tabs**. Tick it there to come back.
-- On the Chrome New Tab page, clicking the icon (or **Alt+Shift+S**) opens Tab Tidy. **Open Tab Tidy** in the right-click menu does the same from anywhere.
+- To get the Chrome New Tab page on every new tab, right-click the Tabs by Site icon and untick **Show Tabs by Site on new tabs**. Tick it there to come back.
+- On the Chrome New Tab page, clicking the icon (or **Alt+Shift+S**) opens Tabs by Site. **Open Tabs by Site** in the right-click menu does the same from anywhere.
 - When no web tabs are open (pinned tabs don't count), a new tab shows the Chrome New Tab page even with the setting on.
 
 ## Organize your tab bar
@@ -26,7 +26,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 - **Ungroup tab bar** restores the previous order, with new tabs at the end. Restoration is best effort if tabs changed after grouping.
 - Groups you made yourself are left as they are. Each shows as its own card under its own name, and grouping or ungrouping never renames them or moves tabs into or out of them. They may slide along the tab bar to make room.
 - Pinned tabs stay put.
-- When one tab remains in a group Tab Tidy recorded, Tab Tidy ungroups it without moving the tab.
+- When only one tab remains in a group created by Tabs by Site, the extension ungroups it without moving it.
 
 ## Close and save
 
@@ -35,8 +35,8 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 - A tab you haven't opened for 3 days or more shows the number of days, such as **3d**, under its icon.
 - **Search** filters open tabs, saved pages and recently closed pages by title or address. **Enter** opens the first match.
 - **Saved for later** shows the newest 5 pages. **Show all** opens the rest, and search looks through all of them.
-- Click a saved page that is already open and Tab Tidy switches to it. While you search, the outlined row is the one **Enter** opens.
-- **Recently closed** lists up to 10 pages from Chrome's own history of closed tabs, leaving out pages you have opened again since. Saving a page does not list it there as well. Click one to reopen it and go to it, or use the arrow to put it back and stay on Tab Tidy.
+- Click a saved page that is already open and Tabs by Site switches to it. While you search, the outlined row is the one **Enter** opens.
+- **Recently closed** lists up to 10 pages from Chrome's own history of closed tabs, leaving out pages you have opened again since. Saving a page does not list it there as well. Click one to reopen it and go to it, or use the arrow to put it back and stay on Tabs by Site.
 - Copies of a page sit next to each other. Tabs on one site that share a title but not an address show the differing part underneath.
 - **Close duplicates** compares full addresses, including query strings and fragments. Pinned tabs and tabs in your own groups are kept. Otherwise, an active copy takes priority, followed by the most recently used copy.
 - **Save** and **Save all** store one entry per address before closing the selected tabs.
@@ -46,7 +46,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 
 ## Permissions and privacy
 
-| Permission | What Tab Tidy uses it for |
+| Permission | What Tabs by Site uses it for |
 | --- | --- |
 | `tabs` | Read titles and addresses to display, group and compare tabs |
 | `tabGroups` | Inspect, name, color and move groups |
@@ -55,7 +55,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 | `sessions` | List and reopen recently closed tabs |
 | `contextMenus` | Add Save for later to the page's right-click menu, and the new tab choice to the icon's |
 
-Tab Tidy requests no host permissions and does not run in Incognito. It stores saved titles, full URLs and timestamps in Chrome’s local extension storage. Grouping also records tab IDs and URLs so it can restore order across restarts. Successful ungrouping clears that snapshot. Secret-looking values such as `token=` are left out of the snapshot and the address hints. Saved pages keep their full address so they can reopen. Tab Tidy does not send this data to a server.
+Tabs by Site requests no host permissions and does not run in Incognito. It stores saved titles, full URLs and timestamps in Chrome’s local extension storage. Grouping also records tab IDs and URLs so it can restore order across restarts. Successful ungrouping clears that snapshot. Secret-looking values such as `token=` are left out of the snapshot and the address hints. Saved pages keep their full address so they can reopen. Tabs by Site does not send this data to a server.
 
 ## Development
 

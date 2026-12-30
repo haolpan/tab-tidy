@@ -35,11 +35,12 @@ function describe(on, { ok, error, groups, tabs }) {
   return `Grouped ${plural(tabs, 'tab')} into ${plural(groups, 'group')}. Tabs you open from now on stay where they are.`;
 }
 
-const RELOAD = 'Tab Tidy needs a reload. Open chrome://extensions, press the reload icon on Tab Tidy, then open a new tab.';
+const manifest = chrome.runtime.getManifest();
+const RELOAD = `Open chrome://extensions, reload ${manifest.name}, then open a new tab.`;
 
 async function checkVersion() {
   const { version } = await (await fetch(chrome.runtime.getURL('manifest.json'))).json();
-  if (version !== chrome.runtime.getManifest().version) notify(RELOAD, undefined, true);
+  if (version !== manifest.version) notify(RELOAD, undefined, true);
 }
 
 async function arrange(groupTabs) {
@@ -99,7 +100,7 @@ chrome.tabGroups.onRemoved.addListener(scheduleRender);
 chrome.storage.local.onChanged.addListener(scheduleRender);
 chrome.sessions?.onChanged.addListener(scheduleRender);
 
-$('version').textContent = `Tab Tidy ${chrome.runtime.getManifest().version}`;
+$('version').textContent = `${manifest.name} ${manifest.version}`;
 greet();
 handOver()
   .catch(() => false)

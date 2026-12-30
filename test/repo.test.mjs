@@ -9,6 +9,14 @@ const tracked = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '
   .split('\0').filter(Boolean);
 const shipped = tracked.filter((path) => path.startsWith('extension/'));
 
+test('the package, README, page title and toolbar use the extension name', () => {
+  const { name, action } = JSON.parse(read('extension/manifest.json'));
+  assert.equal(JSON.parse(read('package.json')).name, name.toLowerCase().replaceAll(' ', '-'));
+  assert.equal(read('README.md').split('\n')[0], `# ${name}`);
+  assert.ok(read('extension/newtab.html').includes(`<title>${name}</title>`));
+  assert.ok(action.default_title.includes(name));
+});
+
 test('every module is listed in CONTRIBUTING.md', () => {
   const guide = read('CONTRIBUTING.md');
   const missing = shipped.filter((path) => path.endsWith('.js'))
