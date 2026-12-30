@@ -12,7 +12,7 @@ Only `extension/` ships to Chrome. Keep tests, documentation and local tooling o
 | `background.js` | Register worker listeners, serialize requests and retry failed operations |
 | `background/organize.js` | Apply grouping plans through Chrome and persist the restore snapshot |
 | `background/save.js` | Save and close the current page from the toolbar button |
-| `background/menu.js` | Add the toolbar icon's right-click menu |
+| `background/menu.js` | Add the right-click menu items for pages and the toolbar icon |
 | `shared/tabs.js` | Interpret tab URLs, idle time, search matches, address hints and duplicate keepers |
 | `shared/saved.js` | Define how a saved page is stored |
 | `shared/newtab.js` | Decide when a new tab shows Chrome's own page |

@@ -1,6 +1,6 @@
 import { CHROME_PAGE_KEY } from '../shared/newtab.js';
 
-export function addIconMenu() {
+export function addMenus(savePage) {
   if (!chrome.contextMenus) return;
   chrome.runtime.onInstalled.addListener(async () => {
     const stored = await chrome.storage.local.get(CHROME_PAGE_KEY);
@@ -10,8 +10,13 @@ export function addIconMenu() {
       checked: !stored[CHROME_PAGE_KEY],
     });
     chrome.contextMenus.create({ id: 'open', title: 'Open Tab Tidy', contexts: ['action'] });
+    chrome.contextMenus.create({
+      id: 'save', title: 'Save for later and close', contexts: ['page'],
+      documentUrlPatterns: ['http://*/*', 'https://*/*'],
+    });
   });
-  chrome.contextMenus.onClicked.addListener(async ({ menuItemId, checked }) => {
+  chrome.contextMenus.onClicked.addListener(async ({ menuItemId, checked }, tab) => {
+    if (menuItemId === 'save') await savePage(tab);
     if (menuItemId === 'show') await chrome.storage.local.set({ [CHROME_PAGE_KEY]: !checked });
     if (menuItemId === 'open') await chrome.tabs.create({ url: 'newtab.html?open' });
   });
