@@ -17,7 +17,6 @@ async function refresh() {
   if (request !== revision) return;
   const model = dashboard(tabs, groups, stored, sessions);
   grouped = model.grouped;
-  $('keep').checked = !stored[CHROME_PAGE_KEY];
   render(model);
 }
 
@@ -71,15 +70,12 @@ async function handOver() {
   return true;
 }
 
-async function choosePage() {
-  const show = $('keep').checked;
-  await chrome.storage.local.set({ [CHROME_PAGE_KEY]: !show });
-  if (show) return notify('New tabs show Tab Tidy.');
+async function visitChromePage() {
   const self = await chrome.tabs.getCurrent();
   await chrome.tabs.update(self.id, { url: CHROME_PAGE });
 }
 
-$('keep').onchange = () => choosePage().catch(showError);
+$('visit').onclick = () => visitChromePage().catch(showError);
 $('group').onclick = () => arrange(!grouped);
 $('regroup').onclick = () => arrange(true);
 $('search').oninput = applySearch;
@@ -103,7 +99,6 @@ chrome.sessions?.onChanged.addListener(scheduleRender);
 
 $('version').textContent = `Tab Tidy ${chrome.runtime.getManifest().version}`;
 greet();
-$('keep-label').hidden = !chrome.contextMenus;
 handOver()
   .catch(() => false)
   .then((gone) => {
