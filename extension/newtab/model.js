@@ -11,7 +11,7 @@ const CLOSED_SHOWN = 10;
 
 function recoverable(sessions, tabs, saved) {
   const listed = new Set(saved.map(([, item]) => item.url));
-  const reopened = (url, closedAt) => tabs.some((tab) => urlOf(tab) === url && tab.lastAccessed > closedAt);
+  const reopened = (url, closedAt) => tabs.some((tab) => urlOf(tab) === url && tab.lastAccessed >= closedAt + 1000);
   const found = [];
   for (const session of sessions) {
     for (const tab of session.tab ? [session.tab] : session.window?.tabs ?? []) {

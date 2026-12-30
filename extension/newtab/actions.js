@@ -80,6 +80,13 @@ export async function focusTab(tab) {
   await leave();
 }
 
+export async function restoreClosed(tab) {
+  const self = await chrome.tabs.getCurrent();
+  await chrome.sessions.restore(tab.sessionId);
+  await chrome.tabs.update(self.id, { active: true });
+  await chrome.windows.update(self.windowId, { focused: true });
+}
+
 export async function reopenClosed(tab) {
   await chrome.sessions.restore(tab.sessionId);
   await leave();

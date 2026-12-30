@@ -56,8 +56,8 @@ test('recently closed leaves out saved, repeated, internal and since reopened pa
   ];
   const stored = { 'saved:https://kept.com/': { url: 'https://kept.com/', title: 'Kept', at: 1 } };
   const open = [
-    { id: 1, windowId: 1, url: 'https://reopened.com/', lastAccessed: 100_500 },
-    { id: 2, windowId: 1, url: 'https://copy.com/', lastAccessed: 99_000 },
+    { id: 1, windowId: 1, url: 'https://reopened.com/', lastAccessed: 101_000 },
+    { id: 2, windowId: 1, url: 'https://copy.com/', lastAccessed: 100_900 },
   ];
   assert.deepEqual(dashboard(open, [], stored, sessions).closed.map((t) => t.sessionId), ['4', '6']);
 });

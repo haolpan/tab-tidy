@@ -1,6 +1,6 @@
 import { colorOf } from '../shared/grouping.js';
 import { idleDays, matches, urlOf } from '../shared/tabs.js';
-import { closeTabs, focusTab, moveBack, removeSaved, reopenClosed, saveTabs } from './actions.js';
+import { closeTabs, focusTab, moveBack, removeSaved, reopenClosed, restoreClosed, saveTabs } from './actions.js';
 
 const IDLE_DAYS = 3;
 const SAVED_SHOWN = 5;
@@ -190,7 +190,13 @@ function closedRow(tab) {
     type: 'button', className: 'title', textContent: title,
     title: `${title}\n${url}`, onclick: action(() => reopenClosed(tab)),
   });
-  return animated(searchable(el('li', {}, favicon(url), keyed(link, `closed:${sessionId}`)), title, url), `closed-${sessionId}`, 'row');
+  const restore = iconButton('back', 'Reopen and stay here', `Reopen "${title}" and stay here`,
+    action(() => restoreClosed(tab), `Reopened "${title}".`));
+  return animated(searchable(el('li', {},
+    favicon(url),
+    keyed(link, `closed:${sessionId}`),
+    keyed(restore, `restore:${sessionId}`),
+  ), title, url), `closed-${sessionId}`, 'row');
 }
 
 export function applySearch() {

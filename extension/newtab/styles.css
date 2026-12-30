@@ -120,7 +120,7 @@ li a:hover, .title:hover { color: var(--coral-deep); }
 .act:hover::after { opacity: 1; visibility: visible; transition: opacity 0.1s 0.8s, visibility 0s 0.8s; }
 .act:focus-visible::after { opacity: 1; visibility: visible; transition: opacity 0.1s 0.15s, visibility 0s 0.15s; }
 #more { margin: 0 8px; }
-#saved .act::after { right: calc(100% + 4px); bottom: 4px; }
+#saved .act::after, #recent .act::after { right: calc(100% + 4px); bottom: 4px; }
 
 aside { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 20px; max-height: calc(100vh - 56px); overflow: auto; }
 .panel { padding: 8px 4px; border-radius: var(--radius); }
