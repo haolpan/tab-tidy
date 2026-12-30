@@ -74,9 +74,9 @@ async function handOver() {
 async function choosePage() {
   const show = $('keep').checked;
   await chrome.storage.local.set({ [CHROME_PAGE_KEY]: !show });
-  notify(show
-    ? 'New tabs show Tab Tidy.'
-    : 'New tabs now show Chrome’s page. To switch back, right-click the Tab Tidy icon in the toolbar.', undefined, !show);
+  if (show) return notify('New tabs show Tab Tidy.');
+  const self = await chrome.tabs.getCurrent();
+  await chrome.tabs.update(self.id, { url: CHROME_PAGE });
 }
 
 $('keep').onchange = () => choosePage().catch(showError);

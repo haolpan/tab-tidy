@@ -12,8 +12,9 @@ Keep the unpacked folder in place. Removing the extension clears its local stora
 
 ## Choose your new tab page
 
-- Turn off **Show Tab Tidy on new tabs**, at the top right, to get Chrome's own new tab page instead.
-- To turn it back on, right-click the Tab Tidy icon in the toolbar and tick **Show Tab Tidy on new tabs**. **Open Tab Tidy** in the same menu shows the dashboard without changing the setting.
+- Turn off **Show Tab Tidy on new tabs**, at the top right, to go to Chrome's own new tab page. New tabs show it from then on.
+- To come back, click the Tab Tidy icon (or press **Alt+Shift+S**) while on Chrome's page, then turn the switch on.
+- Right-clicking the icon also offers **Show Tab Tidy on new tabs** and **Open Tab Tidy**.
 - When no web tabs are open (pinned tabs don't count), a new tab shows Chrome's page even with the setting on.
 
 ## Organize your tab bar

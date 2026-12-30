@@ -1,6 +1,7 @@
 import { groupTabs, releaseLoneTabs, summary, ungroupTabs } from './background/organize.js';
 import { addIconMenu } from './background/menu.js';
 import { saveAndClose } from './background/save.js';
+import { urlOf } from './shared/tabs.js';
 
 async function retry(job, attempts = 4) {
   for (;;) {
@@ -52,6 +53,10 @@ async function flash(saved) {
 addIconMenu();
 
 chrome.action.onClicked.addListener(async (tab) => {
+  if (urlOf(tab)?.startsWith('chrome://new-tab-page')) {
+    await chrome.tabs.update(tab.id, { url: chrome.runtime.getURL('newtab.html?open') });
+    return;
+  }
   const saved = await saveAndClose(tab).catch((error) => {
     console.warn('Tab Tidy could not save this page:', error);
     return false;
