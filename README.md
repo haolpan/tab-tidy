@@ -5,7 +5,8 @@ A small Chrome extension.
 - A switch on the new tab page groups tabs from the same site and orders the groups A-Z. Switching it off puts your tabs back.
 - The new tab page lists open tabs by site so you can close them, or save them for later.
 - Tabs with exactly the same address are highlighted, and one button closes the extra copies.
-- "Close all", closing duplicates and removing a saved page can be undone.
+- "Save all" puts every tab from a site in the saved list.
+- Closing, saving and removing can all be undone.
 
 ## Install
 

@@ -74,6 +74,11 @@ test('duplicates need the exact same address and keep the pinned or active copy'
   assert.deepEqual(result.extra, [1, 5]);
 });
 
+test('duplicates keep the copy used most recently', () => {
+  const result = duplicates([tab(1, 'https://a.com/x', { lastAccessed: 1 }), tab(2, 'https://a.com/x', { lastAccessed: 5 })]);
+  assert.deepEqual(result.extra, [1]);
+});
+
 test('loneTabs finds only its own groups that are down to one tab', () => {
   const tabs = [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://b.com', { groupId: 8 })];
   assert.deepEqual(loneTabs(tabs, [{ id: 7, title: 'a.com' }, { id: 8, title: 'b.com' }], { 7: 'a.com' }), [1]);

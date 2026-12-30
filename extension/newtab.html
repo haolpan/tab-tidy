@@ -4,20 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tab Tidy</title>
+  <link rel="icon" href="icons/32.png">
   <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
   <header class="top">
     <div>
+      <p id="greeting"></p>
       <h1 id="summary">Open tabs</h1>
-      <p id="status" role="status"></p>
     </div>
-    <button type="button" id="dedupe" hidden></button>
-    <label class="switch">
-      <span>Group tabs by site</span>
-      <input type="checkbox" role="switch" id="grouping">
-    </label>
+    <div class="tools">
+      <button type="button" id="dedupe" hidden></button>
+      <label class="switch">
+        <span>Group in tab bar</span>
+        <input type="checkbox" role="switch" id="grouping">
+      </label>
+    </div>
   </header>
+  <nav id="bar" aria-label="Tabs by site"></nav>
   <main>
     <section id="open" aria-label="Open tabs"></section>
     <aside aria-labelledby="saved-heading">
@@ -26,6 +30,7 @@
     </aside>
   </main>
   <footer id="version"></footer>
+  <p id="status" role="status"></p>
   <script type="module" src="newtab.js"></script>
 </body>
 </html>

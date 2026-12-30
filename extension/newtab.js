@@ -1,6 +1,8 @@
-import { colorOf, domainOf, duplicates } from './grouping.js';
+import { colorOf, domainOf, duplicates, urlOf } from './grouping.js';
 
 const PREFIX = 'saved:';
+const svg = (path) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const ICONS = { save: svg('M6 4h12v16l-6-4-6 4z'), close: svg('M6 6l12 12M18 6L6 18') };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, props = {}, ...children) {
@@ -23,19 +25,33 @@ function keyed(node, key) {
 const button = (className, text, label, onclick) =>
   el('button', { type: 'button', className, textContent: text, ariaLabel: label, onclick });
 
-function notify(text, undo) {
+function iconButton(icon, label, onclick) {
+  return el('button', { type: 'button', className: 'act', innerHTML: ICONS[icon], ariaLabel: label, title: icon === 'save' ? 'Save for later' : 'Close', onclick });
+}
+
+let expiry;
+
+function notify(text, undo, keep) {
   const status = $('status');
-  status.replaceChildren(text);
-  if (!undo) return;
-  status.append(button('quiet undo', 'Undo', 'Undo', async () => {
-    status.replaceChildren();
-    await undo();
-  }));
+  clearTimeout(expiry);
+  status.replaceChildren(el('span', { textContent: text }));
+  if (undo) {
+    status.append(button('undo', 'Undo', 'Undo', async () => {
+      status.replaceChildren();
+      await undo();
+    }));
+  }
+  if (keep) return;
+  expiry = setTimeout(function hide() {
+    if (status.matches(':hover, :focus-within')) expiry = setTimeout(hide, 2000);
+    else status.replaceChildren();
+  }, 10000);
 }
 
 async function reopen(tabs) {
-  for (const { url, windowId } of tabs) {
-    await chrome.tabs.create({ url, windowId, active: false })
+  for (const tab of tabs) {
+    const url = urlOf(tab);
+    await chrome.tabs.create({ url, windowId: tab.windowId, active: false })
       .catch(() => chrome.tabs.create({ url, active: false }));
   }
 }
@@ -43,6 +59,22 @@ async function reopen(tabs) {
 async function closeTabs(tabs, message) {
   await chrome.tabs.remove(tabs.map((t) => t.id));
   notify(message, () => reopen(tabs));
+}
+
+async function saveTabs(tabs, message) {
+  const keys = tabs.map((t) => PREFIX + urlOf(t));
+  const before = await chrome.storage.local.get(keys);
+  const now = Date.now();
+  await chrome.storage.local.set(Object.fromEntries(tabs.map((tab, i) => {
+    const url = urlOf(tab);
+    return [PREFIX + url, { title: tab.title || url, url, done: false, at: now + i }];
+  })));
+  await chrome.tabs.remove(tabs.map((t) => t.id));
+  notify(message, async () => {
+    await chrome.storage.local.remove(keys.filter((key) => !(key in before)));
+    await chrome.storage.local.set(before);
+    await reopen(tabs);
+  });
 }
 
 async function removeSaved(key, item) {
@@ -63,44 +95,56 @@ async function focusTab(tab) {
   if (history.length === 1 && !dashboard.pinned) await chrome.tabs.remove(dashboard.id);
 }
 
-async function saveForLater(tab) {
+function tabRow(tab, copies) {
   const title = tab.title || tab.url;
-  await chrome.storage.local.set({
-    [PREFIX + tab.url]: { title, url: tab.url, done: false, at: Date.now() },
-  });
-  await chrome.tabs.remove(tab.id);
-}
-
-function tabRow(tab, isCopy) {
-  const title = tab.title || tab.url;
-  return animated(el('li', { className: isCopy ? 'dupe' : '' },
+  const copy = copies.all.has(tab.id);
+  const badge = copies.extra.includes(tab.id) ? 'Extra copy' : 'Keeping';
+  return animated(el('li', { className: copy ? 'dupe' : '' },
     favicon(tab.url),
     keyed(el('button', { type: 'button', className: 'title', textContent: title, title: tab.url, onclick: () => focusTab(tab) }), `title:${tab.id}`),
-    ...(isCopy ? [el('span', { className: 'badge', textContent: 'Duplicate' })] : []),
-    el('span', { className: 'actions' },
-      keyed(button('quiet', 'Save', `Save "${title}" for later and close it`, () => saveForLater(tab)), `save:${tab.id}`),
-      keyed(button('quiet', 'Close', `Close "${title}"`, () => chrome.tabs.remove(tab.id)), `close:${tab.id}`),
-    ),
+    ...(copy ? [el('span', { className: 'badge', textContent: badge })] : []),
+    keyed(iconButton('save', `Save "${title}" for later and close it`, () => saveTabs([tab], `Saved "${title}" for later.`)), `save:${tab.id}`),
+    keyed(iconButton('close', `Close "${title}"`, () => closeTabs([tab], `Closed "${title}".`)), `close:${tab.id}`),
   ), `tab-${tab.id}`, 'row');
 }
 
 function card(name, members, color, copies, ...extras) {
-  const node = el('article', {},
+  const node = el('article', { id: `site-${name}` },
     el('header', {},
       el('h2', { textContent: name }),
       el('span', { className: 'count', textContent: members.length }),
       ...extras,
     ),
-    el('ul', {}, ...members.map((tab) => tabRow(tab, copies.has(tab.id)))),
+    el('ul', {}, ...members.map((tab) => tabRow(tab, copies))),
   );
   node.dataset.color = color;
   return animated(node, `site-${name}`, 'card');
 }
 
 function siteCard([domain, members], copies) {
-  const closeAll = button('quiet close-all', 'Close all', `Close all ${members.length} tabs from ${domain}`,
-    () => closeTabs(members, `Closed ${plural(members.length, 'tab')} from ${domain}.`));
-  return card(domain, members, colorOf(domain), copies, keyed(closeAll, `all:${domain}`));
+  const count = plural(members.length, 'tab');
+  const saveAll = button('quiet', 'Save all', `Save all ${count} from ${domain} for later and close them`,
+    () => saveTabs(members, `Saved ${count} from ${domain} for later.`));
+  const closeAll = button('quiet', 'Close all', `Close all ${count} from ${domain}`,
+    () => closeTabs(members, `Closed ${count} from ${domain}.`));
+  return card(domain, members, colorOf(domain), copies,
+    el('span', { className: 'all' }, keyed(saveAll, `saveall:${domain}`), keyed(closeAll, `all:${domain}`)));
+}
+
+function segment(name, count, color) {
+  const node = button('', '', `${name}, ${plural(count, 'tab')}`,
+    () => document.getElementById(`site-${name}`).scrollIntoView());
+  node.title = node.ariaLabel;
+  node.style.flexGrow = count;
+  node.dataset.color = color;
+  return keyed(node, `bar:${name}`);
+}
+
+function greet() {
+  const now = new Date();
+  const part = now.getHours() < 12 ? 'morning' : now.getHours() < 18 ? 'afternoon' : 'evening';
+  const date = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  $('greeting').textContent = `Good ${part}. It's ${date}.`;
 }
 
 function savedRow([key, item]) {
@@ -114,7 +158,7 @@ function savedRow([key, item]) {
     box,
     favicon(item.url),
     keyed(el('a', { href: item.url, textContent: item.title, title: item.url }), `link:${key}`),
-    keyed(button('quiet', '×', `Remove "${item.title}"`, () => removeSaved(key, item)), `remove:${key}`),
+    keyed(iconButton('close', `Remove "${item.title}"`, () => removeSaved(key, item)), `remove:${key}`),
   ), `saved-${item.at}`, 'row');
 }
 
@@ -152,8 +196,11 @@ async function render() {
       : 'All tidy';
     $('dedupe').hidden = !copies.extra.length;
     $('dedupe').textContent = `Close ${plural(copies.extra.length, 'duplicate')}`;
-    const cards = several.map((site) => siteCard(site, copies.all));
-    if (singles.length) cards.push(card('Everything else', singles, 'grey', copies.all));
+    const cards = several.map((site) => siteCard(site, copies));
+    if (singles.length) cards.push(card('Everything else', singles, 'grey', copies));
+    const segments = several.map(([domain, members]) => segment(domain, members.length, colorOf(domain)));
+    if (singles.length) segments.push(segment('Everything else', singles.length, 'grey'));
+    $('bar').replaceChildren(...(segments.length > 1 ? segments : []));
     $('open').replaceChildren(
       ...(cards.length
         ? cards
@@ -162,7 +209,7 @@ async function render() {
     $('saved').replaceChildren(
       ...(saved.length
         ? saved.map(savedRow)
-        : [el('li', { className: 'empty', textContent: 'Press Save on a tab to keep it here and close it.' })]),
+        : [el('li', { className: 'empty', textContent: 'Nothing saved yet. The bookmark button on a tab keeps it here and closes it.' })]),
     );
     if (focused) document.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
   };
@@ -196,7 +243,7 @@ const RELOAD = 'Tab Tidy needs a reload. Open chrome://extensions, press the rel
 
 async function checkVersion() {
   const { version } = await (await fetch('manifest.json')).json();
-  if (version !== chrome.runtime.getManifest().version) notify(RELOAD);
+  if (version !== chrome.runtime.getManifest().version) notify(RELOAD, undefined, true);
 }
 
 $('grouping').onchange = async () => {
@@ -204,9 +251,9 @@ $('grouping').onchange = async () => {
   toggle.disabled = true;
   try {
     const response = await chrome.runtime.sendMessage({ groupTabs: toggle.checked });
-    notify(describe(toggle.checked, response));
+    notify(describe(toggle.checked, response), undefined, !response.ok);
   } catch {
-    notify(RELOAD);
+    notify(RELOAD, undefined, true);
   } finally {
     toggle.disabled = false;
     scheduleRender();
@@ -230,5 +277,6 @@ chrome.tabs.onUpdated.addListener((id, change) => {
 chrome.storage.local.onChanged.addListener(scheduleRender);
 
 $('version').textContent = `Tab Tidy ${chrome.runtime.getManifest().version}`;
+greet();
 render();
 checkVersion();
