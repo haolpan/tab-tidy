@@ -117,6 +117,7 @@ li a:hover, .title:hover { color: var(--coral-deep); }
 .act::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 4px); padding: 4px 8px; border-radius: var(--radius-row); background: var(--board); color: var(--board-type); font-size: 0.75rem; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; }
 .act:hover::after { opacity: 1; visibility: visible; transition: opacity 0.1s 0.8s, visibility 0s 0.8s; }
 .act:focus-visible::after { opacity: 1; visibility: visible; transition: opacity 0.1s 0.15s, visibility 0s 0.15s; }
+#more { margin: 0 8px; }
 #saved .act::after { right: calc(100% + 4px); bottom: 4px; }
 
 aside { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 20px; max-height: calc(100vh - 56px); overflow: auto; }

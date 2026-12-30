@@ -58,6 +58,11 @@ test('recently closed leaves out open, saved, repeated and internal pages', () =
   assert.deepEqual(dashboard(open, [], stored, sessions).closed.map((t) => t.sessionId), ['4', '6']);
 });
 
+test('recently closed shows the newest 10', () => {
+  const sessions = Array.from({ length: 12 }, (_, n) => ({ tab: { url: `https://gone.com/${n}`, sessionId: `${n}` } }));
+  assert.deepEqual(dashboard([], [], {}, sessions).closed.map((t) => t.sessionId), ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
+});
+
 test('search needs every word, in any order and case', () => {
   const text = 'Pull requests https://github.com/pulls';
   assert.ok(matches(text, ''));

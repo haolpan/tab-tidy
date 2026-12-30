@@ -3,6 +3,8 @@ import { idleDays, matches, urlOf } from '../shared/tabs.js';
 import { closeTabs, focusTab, moveBack, removeSaved, reopenClosed, saveTabs } from './actions.js';
 
 const IDLE_DAYS = 3;
+const SAVED_SHOWN = 5;
+let allSaved = false;
 
 const ICONS = {
   back: 'M19 12H5M11 6l-6 6 6 6',
@@ -187,6 +189,11 @@ export function applySearch() {
   const query = $('search').value.trim();
   for (const row of document.querySelectorAll('li[data-text]')) row.hidden = !matches(row.dataset.text, query);
   for (const node of document.querySelectorAll('#open article')) node.hidden = !node.querySelector('li:not([hidden])');
+  const kept = [...$('saved').querySelectorAll('li[data-text]')];
+  if (!query && !allSaved) for (const row of kept.slice(SAVED_SHOWN)) row.hidden = true;
+  $('more').hidden = Boolean(query) || kept.length <= SAVED_SHOWN;
+  $('more').textContent = allSaved ? 'Show fewer' : `Show all ${kept.length}`;
+  $('more').ariaExpanded = String(allSaved);
   document.body.classList.toggle('searching', Boolean(query));
   $('nomatch').hidden = !query || Boolean(document.querySelector('li[data-text]:not([hidden])'));
 }
@@ -256,6 +263,10 @@ function draw({ sites, saved, closed, copies, hints, extraTabs }) {
       ? saved.map(savedRow)
       : [el('li', { className: 'empty', textContent: 'Nothing saved yet. The bookmark button on a tab keeps it here and closes it.' })]),
   );
+  $('more').onclick = () => {
+    allSaved = !allSaved;
+    applySearch();
+  };
   $('closed').hidden = !closed.length;
   $('recent').replaceChildren(...closed.map(closedRow));
   choreograph();
