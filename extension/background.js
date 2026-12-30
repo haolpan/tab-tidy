@@ -63,7 +63,8 @@ async function organise() {
 }
 
 async function turnOn() {
-  if (!(await readState())) {
+  const state = await readState();
+  if (!state || !(await ourGroupIds(state.made)).size) {
     const snapshot = (await normalTabs()).map((t) => ({ id: t.id, url: urlOf(t) }));
     await chrome.storage.local.set({ [KEY]: { snapshot, made: {} } });
   }
@@ -95,6 +96,7 @@ async function restoreWindow(windowId, ordered, failures) {
 async function turnOff() {
   const state = await readState();
   if (!state) return;
+  await chrome.storage.local.set({ [KEY]: { ...state, restoring: true } });
   const failures = [];
   const ours = await ourGroupIds(state.made);
   const grouped = (await normalTabs()).filter((t) => ours.has(t.groupId)).map((t) => t.id);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { colorOf, domainOf, duplicates, isOurs, loneTabs, originalOrder, plan, NO_GROUP } from '../extension/grouping.js';
+import { colorOf, domainOf, duplicates, isOurs, loneTabs, looseTabs, originalOrder, plan, NO_GROUP } from '../extension/grouping.js';
 
 const tab = (id, url, extra) => ({ id, url, groupId: NO_GROUP, pinned: false, active: false, ...extra });
 
@@ -77,6 +77,15 @@ test('duplicates need the exact same address and keep the pinned or active copy'
 test('duplicates keep the copy used most recently', () => {
   const result = duplicates([tab(1, 'https://a.com/x', { lastAccessed: 1 }), tab(2, 'https://a.com/x', { lastAccessed: 5 })]);
   assert.deepEqual(result.extra, [1]);
+});
+
+test('looseTabs counts, per window, the tabs that could still join a group', () => {
+  const tabs = [
+    tab(1, 'https://a.com', { windowId: 1, groupId: 7 }), tab(2, 'https://a.com', { windowId: 1, groupId: 7 }),
+    tab(3, 'https://a.com', { windowId: 1 }), tab(4, 'https://solo.com', { windowId: 1 }),
+    tab(5, 'https://a.com', { windowId: 2 }),
+  ];
+  assert.deepEqual(looseTabs(tabs, [{ id: 7, windowId: 1, title: 'a.com' }], { 7: 'a.com' }), [3]);
 });
 
 test('loneTabs finds only its own groups that are down to one tab', () => {

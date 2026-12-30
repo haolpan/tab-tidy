@@ -2,7 +2,7 @@
 
 A small Chrome extension.
 
-- A switch on the new tab page groups tabs from the same site and orders the groups A-Z. Switching it off puts your tabs back.
+- "Group tab bar" groups tabs from the same site and orders the groups A-Z. "Ungroup tab bar" puts your tabs back.
 - The new tab page lists open tabs by site so you can close them, or save them for later.
 - Tabs with exactly the same address are highlighted, and one button closes the extra copies.
 - "Save all" puts every tab from a site in the saved list.
@@ -19,8 +19,8 @@ After changing the code, press the reload icon on the extension's card.
 
 ## How grouping behaves
 
-- Tabs only move at the moment you flip the switch. Opening or changing tabs never moves anything; flip it off and on to sort new ones in.
-- Switching it off restores the earlier order; tabs opened since then go to the end.
+- Tabs only move when you press a button. Opening or changing tabs never moves anything; "Group new tabs" appears when some can be sorted in.
+- Ungrouping restores the earlier order; tabs opened since then go to the end.
 - A domain gets a group once it has 2 or more tabs in a window.
 - If one of its groups is down to a single tab, that tab is ungrouped where it is.
 - Subdomains are separate (`mail.google.com` and `docs.google.com`); `www.` is ignored.

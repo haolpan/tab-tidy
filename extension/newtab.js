@@ -1,4 +1,4 @@
-import { colorOf, domainOf, duplicates, urlOf } from './grouping.js';
+import { colorOf, domainOf, duplicates, isOurs, looseTabs, urlOf } from './grouping.js';
 
 const PREFIX = 'saved:';
 const svg = (path) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -163,10 +163,12 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 let draw;
 let shown;
+let grouped = false;
 
 async function render() {
-  const [tabs, stored] = await Promise.all([
+  const [tabs, groups, stored] = await Promise.all([
     chrome.tabs.query({ windowType: 'normal' }),
+    chrome.tabGroups.query({}),
     chrome.storage.local.get(null),
   ]);
 
@@ -214,7 +216,15 @@ async function render() {
     }
   };
 
-  if (!$('grouping').disabled) $('grouping').checked = Boolean(stored.grouping);
+  if (!$('group').disabled) {
+    const state = stored.grouping;
+    const ours = state ? groups.filter((g) => isOurs(g, tabs, state.made)) : [];
+    grouped = Boolean(state?.restoring) || ours.length > 0;
+    const loose = state && !state.restoring && ours.length ? looseTabs(tabs, groups, state.made).length : 0;
+    $('group').textContent = grouped ? 'Ungroup tab bar' : 'Group tab bar';
+    $('regroup').hidden = !loose;
+    $('regroup').textContent = `Group ${plural(loose, 'new tab')}`;
+  }
 
   const layout = JSON.stringify([
     sites.map(([domain, members]) => [domain, members.map((t) => t.id)]),
@@ -233,7 +243,7 @@ function scheduleRender() {
 }
 
 function describe(on, { ok, error, groups, tabs }) {
-  if (!ok) return `Chrome stopped part of that: ${error}. Try the switch again.`;
+  if (!ok) return `Chrome stopped part of that: ${error}. Try the button again.`;
   if (!on) return 'Tabs are back where they were.';
   if (!groups) return 'Nothing to group yet. A site needs 2 or more tabs in the same window.';
   return `Grouped ${plural(tabs, 'tab')} into ${plural(groups, 'group')}. Tabs you open from now on stay where they are.`;
@@ -246,19 +256,24 @@ async function checkVersion() {
   if (version !== chrome.runtime.getManifest().version) notify(RELOAD, undefined, true);
 }
 
-$('grouping').onchange = async () => {
-  const toggle = $('grouping');
-  toggle.disabled = true;
+async function arrange(groupTabs) {
+  const buttons = [$('group'), $('regroup')];
+  const held = document.activeElement;
+  for (const node of buttons) node.disabled = true;
   try {
-    const response = await chrome.runtime.sendMessage({ groupTabs: toggle.checked });
-    notify(describe(toggle.checked, response), undefined, !response.ok);
+    const response = await chrome.runtime.sendMessage({ groupTabs });
+    notify(describe(groupTabs, response), undefined, !response.ok);
   } catch {
     notify(RELOAD, undefined, true);
   } finally {
-    toggle.disabled = false;
-    scheduleRender();
+    for (const node of buttons) node.disabled = false;
+    await render();
+    if (buttons.includes(held)) $('group').focus();
   }
-};
+}
+
+$('group').onclick = () => arrange(!grouped);
+$('regroup').onclick = () => arrange(true);
 
 $('dedupe').onclick = async () => {
   const tabs = await chrome.tabs.query({ windowType: 'normal' });
@@ -272,8 +287,10 @@ chrome.tabs.onRemoved.addListener(scheduleRender);
 chrome.tabs.onReplaced.addListener(scheduleRender);
 chrome.tabs.onAttached.addListener(scheduleRender);
 chrome.tabs.onUpdated.addListener((id, change) => {
-  if (change.url || change.title || change.pinned !== undefined) scheduleRender();
+  if (change.url || change.title || change.pinned !== undefined || change.groupId !== undefined) scheduleRender();
 });
+chrome.tabGroups.onUpdated.addListener(scheduleRender);
+chrome.tabGroups.onRemoved.addListener(scheduleRender);
 chrome.storage.local.onChanged.addListener(scheduleRender);
 
 $('version').textContent = `Tab Tidy ${chrome.runtime.getManifest().version}`;

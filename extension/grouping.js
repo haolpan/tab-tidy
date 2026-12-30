@@ -66,6 +66,11 @@ export function duplicates(tabs) {
   };
 }
 
+export const looseTabs = (tabs, groups, made) =>
+  [...new Set(tabs.map((t) => t.windowId))].flatMap((windowId) =>
+    plan(tabs.filter((t) => t.windowId === windowId), groups.filter((g) => g.windowId === windowId), made)
+      .groups.flatMap((group) => group.add));
+
 export const loneTabs = (tabs, groups, made) =>
   groups
     .filter((group) => made[group.id] === group.title)
