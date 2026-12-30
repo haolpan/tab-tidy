@@ -1,6 +1,6 @@
 # Tabs by Site
 
-Open a new tab in Chrome to see your open pages grouped by website, even across windows. Find a tab, close duplicates or save a page for later.
+A small Chrome extension that groups tabs by website on your new tab page. Find a tab across windows, close duplicates or save a page for later.
 
 Your tab bar stays as it is until you click **Group tab bar**.
 
@@ -9,6 +9,21 @@ Your tab bar stays as it is until you click **Group tab bar**.
 1. [Download the ZIP](https://github.com/haolpan/tabs-by-site/archive/refs/heads/main.zip), unzip it and put the folder somewhere you'll keep it.
 2. In desktop Chrome 125 or newer, go to `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the **`extension`** folder inside `tabs-by-site-main`.
+
+<details>
+<summary>Prefer to ask an AI assistant?</summary>
+
+If your assistant can save files on your computer, send it this prompt.
+
+```text
+Help me install https://github.com/haolpan/tabs-by-site in Chrome.
+Download the ZIP, extract it somewhere I can keep it and show me
+the path to the extension folder. Guide me through any remaining steps.
+```
+
+You may need to turn on **Developer mode** and click **Load unpacked** yourself.
+
+</details>
 
 **Try it.** Open two pages from the same website in separate tabs, then open a new tab. You'll see both pages under the site's name.
 
@@ -71,4 +86,4 @@ No account needed. Saved titles, full addresses, save times, settings and tab or
 
 </details>
 
-[Report a bug](https://github.com/haolpan/tabs-by-site/issues/new) · [Contribute](CONTRIBUTING.md)
+[Notes for running and editing the code](CONTRIBUTING.md)

@@ -1,33 +1,27 @@
-# Contributing to Tabs by Site
+# Working on Tabs by Site locally
 
-[Report a bug](https://github.com/haolpan/tabs-by-site/issues/new) with your Chrome version, the steps to reproduce it, what you expected and what happened. Please hide private tab titles and addresses in screenshots.
-
-Have a feature in mind? Open an issue first so we can discuss how it helps people find, close or save tabs.
+If you just want to use the extension, follow the [Chrome setup steps](README.md#install-in-chrome). You only need Node.js to run the checks.
 
 ## Try a change
 
-1. Fork the repository, clone your fork and create a branch.
-2. In a separate Chrome profile, go to `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select your clone's `extension/` folder.
-3. Open a few sample tabs. After each change, reload the extension at `chrome://extensions` and open a new tab.
+1. Clone the repository and open a separate Chrome profile with a few sample tabs.
+2. Go to `chrome://extensions`, turn on **Developer mode** and click **Load unpacked**. Select the `extension/` folder in your clone.
+3. After an edit, reload the extension on that page and open a new tab.
 
-## Check your work
+## Check a change
 
-Run **`npm run check`** from the repository root with Node.js 22 or newer and Chrome installed. It runs both test suites without an install step.
+With Node.js 22 or newer and Chrome installed, run `npm run check` from the repository root. There's nothing else to install.
 
 - `npm test` checks the logic and documentation.
-- `npm run verify` clicks through the extension in a temporary Chrome profile. Set `CHROME` to the browser executable if needed.
+- `npm run verify` tries the extension in a temporary Chrome profile. Set `CHROME` to the browser executable if needed.
 
-For visual changes, run `npm run look` and review the light, dark and narrow screenshots it produces. If you change the toolbar, right-click menus or background worker, try those changes by hand too.
+For layout changes, `npm run look` saves light, dark and narrow screenshots to review. Try toolbar buttons, right-click menus and worker restarts by hand if you change them.
 
-To run `npm run check` automatically before each push, use `git config core.hooksPath .githooks` once per clone.
+To run the checks before each push, use `git config core.hooksPath .githooks` once per clone.
 
 ## Mistakes become checks
 
-For a bug fix, reproduce the problem with a test that fails before the fix and passes afterward. Use `test/` for logic and `browser/checks.mjs` for interactions that need Chrome.
-
-## Submit a pull request
-
-Open a pull request against `main`. Explain what changes for users and how you tested it. Include a screenshot for visible changes. Contributor pull requests need one approval and a passing `check` on GitHub.
+When fixing a bug, add a test that fails before the fix and passes afterward. Use `test/` for logic or `browser/checks.mjs` for steps that need Chrome.
 
 <details>
 <summary>Where to change the code</summary>
