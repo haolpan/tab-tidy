@@ -71,7 +71,8 @@ li a:hover, .title:hover { color: var(--accent); }
 .danger:hover, .act.close:hover { background: var(--danger-wash); color: var(--danger); }
 
 .act::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 4px); padding: 4px 8px; border-radius: 6px; background: light-dark(#1c2030, #eceef4); color: light-dark(#ffffff, #151820); font-size: 0.75rem; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; }
-.act:hover::after, .act:focus-visible::after { opacity: 1; visibility: visible; transition: opacity 0.1s 0.15s, visibility 0s 0.15s; }
+.act:hover::after { opacity: 1; visibility: visible; transition: opacity 0.1s 0.8s, visibility 0s 0.8s; }
+.act:focus-visible::after { opacity: 1; visibility: visible; transition: opacity 0.1s 0.15s, visibility 0s 0.15s; }
 #saved .act::after { right: calc(100% + 4px); bottom: 2px; }
 
 aside { position: sticky; top: 20px; max-height: calc(100vh - 56px); overflow: auto; }
