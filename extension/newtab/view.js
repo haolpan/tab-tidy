@@ -95,7 +95,7 @@ function tabRow(tab, copies) {
   const url = urlOf(tab);
   const title = tab.title || url;
   const copy = copies.all.has(tab.id);
-  const badge = copies.extra.has(tab.id) ? 'Extra copy' : 'Keeping';
+  const extra = copies.extra.has(tab.id);
   const idle = idleDays(tab);
   const unused = idle >= IDLE_DAYS ? `Not opened for ${idle} days` : '';
   const link = el('button', {
@@ -108,10 +108,10 @@ function tabRow(tab, copies) {
     action(() => closeTabs([tab]), `Closed "${title}".`));
   const icon = el('span', { className: 'icon' }, favicon(url));
   if (unused) icon.append(el('span', { className: 'age', textContent: `${idle}d`, role: 'img', ariaLabel: unused, title: unused }));
-  return animated(searchable(el('li', { className: copy ? 'dupe' : '' },
+  return animated(searchable(el('li', { className: extra ? 'dupe' : '' },
     icon,
     keyed(link, `title:${tab.id}`),
-    ...(copy ? [el('span', { className: 'badge', textContent: badge })] : []),
+    ...(copy ? [el('span', { className: extra ? 'badge' : 'badge keep', textContent: extra ? 'Extra copy' : 'Keeping' })] : []),
     keyed(save, `save:${tab.id}`),
     keyed(close, `close:${tab.id}`),
   ), title, url), `tab-${tab.id}`, 'row');
