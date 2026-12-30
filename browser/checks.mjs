@@ -186,3 +186,27 @@ scenario('with no web tabs a new tab shows the Chrome page, and Back returns', [
   await sleep(500);
   assert.ok(await page.run(() => location.protocol === 'chrome-extension:'), 'bounced away again');
 });
+
+scenario('only a real change redraws, and a long list animates just the rows near the screen', Array.from({ length: 40 }, (_, n) => `a.test/${n}`), async (page) => {
+  const attached = () => page.run(() => window.marked.isConnected);
+  await sleep(500);
+  await page.run(() => { window.marked = document.querySelector('#open li'); });
+  await page.run(() => chrome.storage.local.set({ unrelated: Date.now() }));
+  await sleep(500);
+  assert.ok(await attached(), 'redrawn although nothing shown had changed');
+  await page.run(async () => {
+    const real = document.startViewTransition.bind(document);
+    document.startViewTransition = (change) => {
+      const transition = real(change);
+      transition.ready.then(() => { window.muted = document.querySelectorAll('li[style*="view-transition-name: none"]').length; });
+      transition.finished.then(() => { window.finished = true; });
+      return transition;
+    };
+  });
+  await page.click('#open li .act.close');
+  await until(() => page.run(() => window.finished), 'the animation to end');
+  assert.ok(await page.run(() => window.muted > 0), 'rows far below the screen were still animated');
+  assert.equal(await page.run(() => [...document.querySelectorAll('#open li')].filter((n) => ['', 'none'].includes(n.style.viewTransitionName)).length), 0,
+    'a row lost its animation name');
+  assert.ok(!await attached(), 'a closed tab did not redraw the list');
+});

@@ -56,6 +56,7 @@ function action(run, message) {
   return async () => {
     if (running) return;
     running = true;
+    drawn = undefined;
     try {
       const undo = await run();
       if (message) notify(message, undo);
@@ -307,18 +308,44 @@ function draw({ theirs, sites, saved, closed, openTabs, copies, hints, extraTabs
   }
 }
 
+let drawn;
 let shown;
 let latest;
 let moving;
 
+function unnameOffscreen(keep = new Set()) {
+  const nodes = [...document.querySelectorAll('#open article, li[data-url]')];
+  const near = nodes.map((node) => {
+    const { top, bottom } = node.getBoundingClientRect();
+    return bottom > -innerHeight / 2 && top < innerHeight * 1.5;
+  });
+  const named = new Set();
+  const muted = [];
+  nodes.forEach((node, index) => {
+    const name = node.style.viewTransitionName;
+    if (near[index] || keep.has(name)) return named.add(name);
+    muted.push([node, name]);
+    node.style.viewTransitionName = 'none';
+  });
+  return { named, restore: () => muted.forEach(([node, name]) => { node.style.viewTransitionName = name; }) };
+}
+
 function paint() {
   const model = latest;
+  if (model.content === drawn) return;
+  drawn = model.content;
   const same = shown === undefined || shown === model.layout;
   shown = model.layout;
   if (same) return draw(model);
-  moving = document.startViewTransition(() => draw(model));
+  const { named } = unnameOffscreen();
+  let after;
+  moving = document.startViewTransition(() => {
+    draw(model);
+    after = unnameOffscreen(named);
+  });
   moving.ready.catch(() => {});
   moving.finished.finally(() => {
+    after?.restore();
     moving = undefined;
     if (latest !== model) paint();
   });

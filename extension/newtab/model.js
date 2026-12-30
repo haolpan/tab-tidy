@@ -1,6 +1,6 @@
 import { GROUPING_KEY, isOurs, looseTabs, userGroups } from '../shared/grouping.js';
 import { SAVED_PREFIX } from '../shared/saved.js';
-import { addressHints, domainOf, duplicates, urlOf } from '../shared/tabs.js';
+import { addressHints, domainOf, duplicates, idleDays, urlOf } from '../shared/tabs.js';
 
 function isSavedPage([key, item]) {
   return key.startsWith(SAVED_PREFIX) && typeof item?.url === 'string' &&
@@ -26,6 +26,8 @@ function recoverable(sessions, tabs, saved) {
   return found;
 }
 
+const shownTab = (tab) => [tab.id, tab.windowId, urlOf(tab), tab.title, tab.favIconUrl, idleDays(tab)];
+
 export function dashboard(tabs, groups, stored, sessions = []) {
   const listed = tabs.filter((tab) => !tab.pinned && domainOf(urlOf(tab)));
   const state = stored[GROUPING_KEY];
@@ -43,22 +45,36 @@ export function dashboard(tabs, groups, stored, sessions = []) {
   const grouped = Boolean(state && (state.restoring || groups.some((g) => isOurs(g, state.made))));
   const loose = grouped && !state.restoring ? looseTabs(tabs, groups, state.made).length : 0;
 
+  const openTabs = new Map(tabs.map((tab) => [urlOf(tab), tab]));
+  const hints = addressHints(listed);
+  const layout = JSON.stringify([
+    theirs.map(([group, members]) => [group.id, group.title, group.color, members.map((tab) => tab.id)]),
+    sites.map(([domain, members]) => [domain, members.map((tab) => tab.id)]),
+    saved.map(([key]) => key),
+    closed.map((tab) => tab.sessionId),
+  ]);
+  const content = JSON.stringify([
+    layout,
+    [...theirs, ...sites].map(([, members]) => members.map(shownTab)),
+    saved.map(([, item]) => [item.title, item.at, openTabs.has(item.url) && shownTab(openTabs.get(item.url))]),
+    closed.map((tab) => [tab.title, tab.url]),
+    [...copies.all],
+    [...extraIds],
+    [...hints],
+  ]);
+
   return {
     theirs,
     sites,
     saved,
     closed,
-    openTabs: new Map(tabs.map((tab) => [urlOf(tab), tab])),
+    openTabs,
     copies: { all: copies.all, extra: extraIds },
-    hints: addressHints(listed),
+    hints,
     extraTabs: tabs.filter((tab) => extraIds.has(tab.id)),
     grouped,
     loose,
-    layout: JSON.stringify([
-      theirs.map(([group, members]) => [group.id, group.title, group.color, members.map((tab) => tab.id)]),
-      sites.map(([domain, members]) => [domain, members.map((tab) => tab.id)]),
-      saved.map(([key]) => key),
-      closed.map((tab) => tab.sessionId),
-    ]),
+    layout,
+    content,
   };
 }

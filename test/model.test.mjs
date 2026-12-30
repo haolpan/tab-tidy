@@ -115,3 +115,11 @@ test('a long shared address still shows where two hints differ, with or without 
   assert.ok(one.startsWith('…') && one.endsWith('part-1') && one.length < 30, one);
   assert.ok(two.endsWith('part-2'), two);
 });
+
+test('the page is redrawn only when something it shows has changed', () => {
+  const show = (extra, stored = {}) => dashboard([tab(1, 'https://a.com/', { title: 'A', ...extra })], [], stored).content;
+  assert.equal(show({ status: 'loading' }, { unrelated: 1 }), show({ status: 'complete' }, { unrelated: 2 }));
+  for (const change of [{ title: 'B' }, { favIconUrl: 'https://a.com/i.png' }, { url: 'https://a.com/x' }, { windowId: 2 }, { lastAccessed: 1 }]) {
+    assert.notEqual(show(change), show({}), JSON.stringify(change));
+  }
+});
