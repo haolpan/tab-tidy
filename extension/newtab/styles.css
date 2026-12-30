@@ -22,13 +22,14 @@ button { font: inherit; cursor: pointer; }
 button:active:not(:disabled) { scale: 0.97; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+.top { margin-bottom: 20px; }
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
 #greeting { margin: 0 0 4px; color: var(--muted); font-size: 0.9375rem; }
 h1 { margin: 0; font-size: 2.25rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
-.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
 #dedupe { padding: 7px 14px; border: 1px solid var(--dupe-ink); border-radius: 10px; background: var(--dupe); color: var(--dupe-ink); font-weight: 600; }
 
-#search { width: 240px; max-width: 100%; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; }
+#search { width: 360px; max-width: 100%; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; }
 body.searching .all, body.searching li.empty { display: none; }
 #nomatch { margin-bottom: 12px; }
 
@@ -48,7 +49,7 @@ body.searching .all, body.searching li.empty { display: none; }
 
 main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
 #open { display: flex; flex-direction: column; gap: 12px; }
-article, aside { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
+article, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
 article header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 40px; padding: 0 4px 0 10px; }
 article header::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--group); }
 h2 { margin: 0; font-size: 0.9375rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -80,8 +81,8 @@ li a:hover, .title:hover { color: var(--accent); }
 .act:focus-visible::after { opacity: 1; visibility: visible; transition: opacity 0.1s 0.15s, visibility 0s 0.15s; }
 #saved .act::after { right: calc(100% + 4px); bottom: 2px; }
 
-aside { position: sticky; top: 20px; max-height: calc(100vh - 56px); overflow: auto; }
-aside h2 { margin: 0; padding: 8px 10px; }
+aside { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 20px; max-height: calc(100vh - 56px); overflow: auto; }
+.panel h2 { margin: 0; padding: 8px 10px; }
 .empty { margin: 0; color: var(--muted); }
 li.empty { padding: 0 10px 10px; }
 

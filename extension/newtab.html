@@ -10,29 +10,31 @@
 </head>
 <body>
   <header class="top">
-    <div>
-      <p id="greeting"></p>
-      <h1 id="summary">Open tabs</h1>
-    </div>
+    <p id="greeting"></p>
+    <h1 id="summary">Open tabs</h1>
+  </header>
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search tabs and saved pages" aria-label="Search tabs and saved pages">
     <div class="tools">
-      <input type="search" id="search" placeholder="Search tabs and saved pages" aria-label="Search tabs and saved pages">
       <button type="button" id="dedupe" hidden></button>
       <button type="button" id="regroup" class="tool" hidden></button>
       <button type="button" id="group" class="tool">Group tab bar</button>
     </div>
-  </header>
+  </div>
   <main>
     <div>
       <p id="nomatch" class="empty" role="status" hidden>No matches.</p>
       <section id="open" aria-label="Open tabs"></section>
     </div>
-    <aside aria-labelledby="saved-heading">
-      <h2 id="saved-heading">Saved for later</h2>
-      <ul id="saved"></ul>
-      <div id="closed" hidden>
-        <h2>Recently closed</h2>
+    <aside aria-label="Saved and recently closed">
+      <section class="panel" aria-labelledby="saved-heading">
+        <h2 id="saved-heading">Saved for later</h2>
+        <ul id="saved"></ul>
+      </section>
+      <section class="panel" id="closed" aria-labelledby="closed-heading" hidden>
+        <h2 id="closed-heading">Recently closed</h2>
         <ul id="recent"></ul>
-      </div>
+      </section>
     </aside>
   </main>
   <footer id="version"></footer>

@@ -7,7 +7,7 @@ function isSavedPage([key, item]) {
     key === SAVED_PREFIX + item.url && Boolean(domainOf(item.url));
 }
 
-const CLOSED_SHOWN = 10;
+const CLOSED_SHOWN = 5;
 
 function recoverable(sessions, taken) {
   const found = [];
