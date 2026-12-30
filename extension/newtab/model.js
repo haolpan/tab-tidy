@@ -10,13 +10,15 @@ function isSavedPage([key, item]) {
 const CLOSED_SHOWN = 10;
 
 function recoverable(sessions, tabs, saved) {
-  const listed = new Set(saved.map(([, item]) => item.url));
+  const listed = new Set();
+  const closedBySaving = (url, closedAt) => saved.some(([, item]) => item.url === url && Math.abs(closedAt - item.at) < 2000);
   const reopened = (url, closedAt) => tabs.some((tab) => urlOf(tab) === url && tab.lastAccessed >= closedAt + 1000);
   const found = [];
   for (const session of sessions) {
     for (const tab of session.tab ? [session.tab] : session.window?.tabs ?? []) {
       if (found.length === CLOSED_SHOWN) return found;
-      if (!domainOf(tab.url) || listed.has(tab.url) || reopened(tab.url, session.lastModified * 1000)) continue;
+      const closedAt = session.lastModified * 1000;
+      if (!domainOf(tab.url) || listed.has(tab.url) || closedBySaving(tab.url, closedAt) || reopened(tab.url, closedAt)) continue;
       listed.add(tab.url);
       found.push(tab);
     }

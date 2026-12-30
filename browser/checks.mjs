@@ -54,6 +54,13 @@ scenario('every closed tab reaches Recently closed, extra copies included', ['a.
   await shows(page, '#recent', ['c.test/x']);
 });
 
+scenario('closing a page that is also saved for later still reaches Recently closed', ['a.test/1', 'c.test/x', 'c.test/x'], async (page) => {
+  await page.run((url) => chrome.storage.local.set({ [`saved:${url}`]: { url, title: 'Saved earlier', at: Date.now() - 60_000 } }), at('c.test/x'));
+  await shows(page, '#saved', ['c.test/x']);
+  await page.click('#open li.dupe .act.close');
+  await shows(page, '#recent', ['c.test/x']);
+});
+
 scenario('the arrow reopens a closed tab and stays, the title goes to it', ['a.test/1', 'b.test/1'], async (page) => {
   await page.click(`${row('#open', 'a.test/1')} .act.close`);
   await page.click(`${row('#recent', 'a.test/1')} .act.back`);
@@ -77,6 +84,7 @@ scenario('a page saved for later can be moved back', ['a.test/1', 'b.test/1'], a
   await page.click(`${row('#open', 'a.test/1')} .act.save`);
   await shows(page, '#saved', ['a.test/1']);
   assert.deepEqual(await order(page), ['b.test/1']);
+  await shows(page, '#recent', []);
   await page.click(`${row('#saved', 'a.test/1')} .act.back`);
   await shows(page, '#saved', []);
   await shows(page, '#open', ['a.test/1', 'b.test/1']);
