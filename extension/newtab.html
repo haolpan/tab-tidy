@@ -7,16 +7,24 @@
   <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
+  <header class="top">
+    <div>
+      <h1 id="summary">Open tabs</h1>
+      <p id="status" role="status"></p>
+    </div>
+    <label class="switch">
+      <span>Group tabs by site</span>
+      <input type="checkbox" role="switch" id="grouping">
+    </label>
+  </header>
   <main>
-    <section aria-labelledby="open-heading">
-      <h1 id="open-heading">Open tabs</h1>
-      <div id="open"></div>
-    </section>
+    <section id="open" aria-label="Open tabs"></section>
     <aside aria-labelledby="saved-heading">
       <h2 id="saved-heading">Saved for later</h2>
       <ul id="saved"></ul>
     </aside>
   </main>
+  <footer id="version"></footer>
   <script type="module" src="newtab.js"></script>
 </body>
 </html>

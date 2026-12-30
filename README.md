@@ -1,9 +1,9 @@
 # Tab Tidy
 
-A small Chrome extension, inspired by [Tab Out](https://github.com/zarazhangrui/tab-out).
+A small Chrome extension.
 
-- Tabs from the same domain are grouped automatically, and the groups are ordered A-Z.
-- The new tab page lists open tabs by domain so you can close them, or save them for later.
+- A switch on the new tab page groups tabs from the same site and orders the groups A-Z. Switching it off puts your tabs back.
+- The new tab page lists open tabs by site so you can close them, or save them for later.
 
 ## Install
 
@@ -14,9 +14,11 @@ After changing the code, press the reload icon on the extension's card.
 
 ## How grouping behaves
 
+- Tabs only move at the moment you flip the switch. Opening or changing tabs never moves anything; flip it off and on to sort new ones in.
+- Switching it off restores the earlier order; tabs opened since then go to the end.
 - A domain gets a group once it has 2 or more tabs in a window.
 - Subdomains are separate (`mail.google.com` and `docs.google.com`); `www.` is ignored.
-- Pinned tabs and groups you named yourself are left alone.
+- Pinned tabs are left alone, and groups you named yourself stay as they are. A group named after a site in it counts as one of Tab Tidy's.
 
 ## Principles
 

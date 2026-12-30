@@ -1,5 +1,12 @@
 export const NO_GROUP = -1;
 
+const COLORS = ['blue', 'red', 'yellow', 'green', 'pink', 'purple', 'cyan', 'orange'];
+
+export const colorOf = (domain) =>
+  COLORS[[...domain].reduce((sum, char) => sum + char.charCodeAt(0), 0) % COLORS.length];
+
+export const urlOf = (tab) => tab.pendingUrl || tab.url;
+
 export function domainOf(url) {
   try {
     const { protocol, hostname } = new URL(url);
@@ -10,17 +17,16 @@ export function domainOf(url) {
   }
 }
 
-// Our groups are titled with a domain. Any other title means the user made it.
-// shortcut: a hand-made group named like a domain is treated as ours; track group IDs if that bites.
-const isOurs = (group) => /^(localhost|\[\S+\]|\S+\.\S+)$/.test(group.title ?? '');
+export const isOurs = (group, tabs, made = {}) =>
+  made[group.id] === group.title ||
+  tabs.some((t) => t.groupId === group.id && domainOf(urlOf(t)) === group.title);
 
-// Decides what one window should look like. `tabs` and `groups` are Chrome's own objects.
-export function plan(tabs, groups) {
-  const ours = new Map(groups.filter(isOurs).map((g) => [g.id, g.title]));
+export function plan(tabs, groups, made = {}) {
+  const ours = new Map(groups.filter((g) => isOurs(g, tabs, made)).map((g) => [g.id, g.title]));
   const byDomain = new Map();
   for (const tab of tabs) {
     if (tab.pinned || (tab.groupId !== NO_GROUP && !ours.has(tab.groupId))) continue;
-    const domain = domainOf(tab.pendingUrl || tab.url);
+    const domain = domainOf(urlOf(tab));
     if (!domain) continue;
     if (!byDomain.has(domain)) byDomain.set(domain, []);
     byDomain.get(domain).push(tab);
@@ -37,10 +43,30 @@ export function plan(tabs, groups) {
     wanted.push({
       domain,
       groupId,
-      size: members.length,
       add: members.filter((t) => groupId === undefined || t.groupId !== groupId).map((t) => t.id),
     });
   }
   wanted.sort((a, b) => a.domain.localeCompare(b.domain));
   return { ungroup, groups: wanted };
+}
+
+export function originalOrder(tabs, snapshot) {
+  const rank = new Map();
+  const used = new Set();
+  const matchers = [
+    (tab, saved) => tab.id === saved.id && urlOf(tab) === saved.url,
+    (tab, saved) => urlOf(tab) === saved.url,
+    (tab, saved) => tab.id === saved.id,
+  ];
+  for (const matches of matchers) {
+    snapshot.forEach((saved, position) => {
+      if (used.has(position)) return;
+      const tab = tabs.find((t) => !rank.has(t.id) && matches(t, saved));
+      if (!tab) return;
+      rank.set(tab.id, position);
+      used.add(position);
+    });
+  }
+  const rankOf = (tab) => rank.get(tab.id) ?? snapshot.length;
+  return [...tabs].sort((a, b) => rankOf(a) - rankOf(b));
 }

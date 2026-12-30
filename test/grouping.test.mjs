@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { domainOf, plan, NO_GROUP } from '../extension/grouping.js';
+import { colorOf, domainOf, isOurs, originalOrder, plan, NO_GROUP } from '../extension/grouping.js';
 
 const tab = (id, url, extra) => ({ id, url, groupId: NO_GROUP, pinned: false, ...extra });
 
@@ -9,6 +9,11 @@ test('domainOf keeps only web pages and drops www', () => {
   assert.equal(domainOf('http://localhost:3000'), 'localhost');
   assert.equal(domainOf('chrome://extensions'), null);
   assert.equal(domainOf(''), null);
+});
+
+test('a site always gets the same colour', () => {
+  assert.equal(colorOf('github.com'), colorOf('github.com'));
+  assert.ok(colorOf(''));
 });
 
 test('groups domains with 2+ tabs, A-Z, and leaves singles and pinned tabs', () => {
@@ -23,11 +28,16 @@ test('groups domains with 2+ tabs, A-Z, and leaves singles and pinned tabs', () 
 });
 
 test('leaves hand-made groups alone', () => {
-  const result = plan(
-    [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://a.com')],
-    [{ id: 7, title: 'Work' }],
-  );
-  assert.deepEqual(result, { ungroup: [], groups: [] });
+  const tabs = [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://a.com')];
+  assert.deepEqual(plan(tabs, [{ id: 7, title: 'Work' }]), { ungroup: [], groups: [] });
+});
+
+test('recognises its own groups, including ones left by an earlier version', () => {
+  const tabs = [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://nodejs.org', { groupId: 8 })];
+  assert.equal(isOurs({ id: 7, title: 'a.com' }, tabs), true);
+  assert.equal(isOurs({ id: 8, title: 'Node.js' }, tabs), false);
+  assert.equal(isOurs({ id: 9, title: 'gone.com' }, tabs, { 9: 'gone.com' }), true);
+  assert.equal(isOurs({ id: 9, title: 'My stuff' }, tabs, { 9: 'gone.com' }), false);
 });
 
 test('reuses its own group and releases a tab that navigated elsewhere', () => {
@@ -38,6 +48,18 @@ test('reuses its own group and releases a tab that navigated elsewhere', () => {
     ],
     [{ id: 7, title: 'a.com' }],
   );
-  assert.deepEqual(result.groups, [{ domain: 'a.com', groupId: 7, size: 3, add: [3] }]);
+  assert.deepEqual(result.groups, [{ domain: 'a.com', groupId: 7, add: [3] }]);
   assert.deepEqual(result.ungroup, [4]);
+});
+
+test('originalOrder restores the snapshot order and puts newer tabs last', () => {
+  const snapshot = [{ id: 1, url: 'https://z.com' }, { id: 2, url: 'https://a.com' }, { id: 3, url: 'https://m.com' }];
+  const now = [tab(2, 'https://a.com'), tab(9, 'https://new.com'), tab(1, 'https://z.com/moved-on')];
+  assert.deepEqual(originalOrder(now, snapshot).map((t) => t.id), [1, 2, 9]);
+});
+
+test('originalOrder matches by address when a restart changed tab ids', () => {
+  const snapshot = [{ id: 1, url: 'https://z.com' }, { id: 2, url: 'https://a.com' }];
+  const now = [tab(2, 'https://z.com'), tab(1, 'https://a.com')];
+  assert.deepEqual(originalOrder(now, snapshot).map((t) => t.id), [2, 1]);
 });
