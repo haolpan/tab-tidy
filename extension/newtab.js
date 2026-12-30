@@ -26,7 +26,9 @@ const button = (className, text, label, onclick) =>
   el('button', { type: 'button', className, textContent: text, ariaLabel: label, onclick });
 
 function iconButton(icon, hint, label, onclick) {
-  return el('button', { type: 'button', className: `act ${icon}`, innerHTML: ICONS[icon], ariaLabel: label, title: hint, onclick });
+  const node = el('button', { type: 'button', className: `act ${icon}`, innerHTML: ICONS[icon], ariaLabel: label, onclick });
+  node.dataset.tip = hint;
+  return node;
 }
 
 let expiry;
@@ -113,8 +115,8 @@ function tabRow(tab, copies) {
     favicon(url),
     keyed(el('button', { type: 'button', className: 'title', textContent: title, title: `${title}\n${url}`, onclick: () => focusTab(tab) }), `title:${tab.id}`),
     ...(copy ? [el('span', { className: 'badge', textContent: badge })] : []),
-    keyed(iconButton('save', 'Save for later', `Save "${title}" for later and close it`, () => saveTabs([tab], `Saved "${title}" for later.`)), `save:${tab.id}`),
-    keyed(iconButton('close', 'Close', `Close "${title}"`, () => closeTabs([tab], `Closed "${title}".`)), `close:${tab.id}`),
+    keyed(iconButton('save', 'Save for later and close', `Save "${title}" for later and close it`, () => saveTabs([tab], `Saved "${title}" for later.`)), `save:${tab.id}`),
+    keyed(iconButton('close', 'Close tab', `Close "${title}"`, () => closeTabs([tab], `Closed "${title}".`)), `close:${tab.id}`),
   ), `tab-${tab.id}`, 'row');
 }
 
@@ -153,7 +155,7 @@ function savedRow([key, item]) {
     favicon(item.url),
     keyed(el('a', { href: item.url, textContent: item.title, title: `${item.title}\n${item.url}` }), `link:${key}`),
     keyed(iconButton('back', 'Move back to tabs', `Move "${item.title}" back to tabs`, () => moveBack(key, item)), `back:${key}`),
-    keyed(iconButton('close', 'Remove', `Remove "${item.title}"`, () => removeSaved(key, item)), `remove:${key}`),
+    keyed(iconButton('close', 'Remove from list', `Remove "${item.title}"`, () => removeSaved(key, item)), `remove:${key}`),
   ), `saved-${item.at}`, 'row');
 }
 
