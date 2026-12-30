@@ -16,9 +16,8 @@ Your tab bar stays as it is until you click **Group tab bar**.
 If your assistant can save files on your computer, send it this prompt.
 
 ```text
-Help me install https://github.com/haolpan/tabs-by-site in Chrome.
-Download the ZIP, extract it somewhere I can keep it and show me
-the path to the extension folder. Guide me through any remaining steps.
+Install this Chrome extension for me: https://github.com/haolpan/tabs-by-site
+Guide me through any steps you can't do yourself.
 ```
 
 You may need to turn on **Developer mode** and click **Load unpacked** yourself.
@@ -90,4 +89,4 @@ No account needed. Saved titles, full addresses, save times, settings and tab or
 
 ## License
 
-[MIT](LICENSE). Use it, change it or share your own version. Just keep the copyright and license notice.
+[MIT](LICENSE). Use it, change it or share your own version.
