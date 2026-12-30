@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { wantsChromePage } from '../extension/shared/newtab.js';
 import { matches } from '../extension/shared/tabs.js';
 import { dashboard } from '../extension/newtab/model.js';
 
@@ -62,4 +63,11 @@ test('search needs every word, in any order and case', () => {
   assert.ok(matches(text, ''));
   assert.ok(matches(text, 'GitHub pull'));
   assert.ok(!matches(text, 'github issues'));
+});
+
+test('Chrome\'s new tab page shows when chosen, or when there are no web tabs to list', () => {
+  const web = { url: 'https://a.com/', pinned: false };
+  assert.equal(wantsChromePage(false, [web]), false);
+  assert.equal(wantsChromePage(true, [web]), true);
+  assert.equal(wantsChromePage(false, [{ url: 'chrome://settings/' }, { ...web, pinned: true }]), true);
 });

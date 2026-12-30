@@ -10,8 +10,14 @@
 </head>
 <body>
   <header class="top">
-    <p id="greeting"></p>
-    <h1 id="summary">Open tabs</h1>
+    <div>
+      <p id="greeting"></p>
+      <h1 id="summary">Open tabs</h1>
+    </div>
+    <label class="switch" id="keep-label" title="Turn off to get Chrome’s own new tab page. With no web tabs open, you always get it.">
+      Show Tab Tidy on new tabs
+      <input type="checkbox" role="switch" id="keep" checked>
+    </label>
   </header>
   <div class="toolbar">
     <input type="search" id="search" placeholder="Search tabs and saved pages" aria-label="Search tabs and saved pages">

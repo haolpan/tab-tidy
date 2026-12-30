@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Tab Tidy",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "description": "Groups tabs by site on demand, and saves pages for later.",
   "minimum_chrome_version": "125",
   "incognito": "not_allowed",
-  "permissions": ["tabs", "tabGroups", "storage", "favicon", "sessions"],
+  "permissions": ["tabs", "tabGroups", "storage", "favicon", "sessions", "contextMenus"],
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
   },

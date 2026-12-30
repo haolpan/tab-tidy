@@ -1,3 +1,4 @@
+import { CHROME_PAGE, CHROME_PAGE_KEY, wantsChromePage } from '../shared/newtab.js';
 import { dashboard } from './model.js';
 import { $, applySearch, greet, notify, openFirstMatch, plural, render, showError } from './view.js';
 
@@ -16,6 +17,7 @@ async function refresh() {
   if (request !== revision) return;
   const model = dashboard(tabs, groups, stored, sessions);
   grouped = model.grouped;
+  $('keep').checked = !stored[CHROME_PAGE_KEY];
   render(model);
 }
 
@@ -57,6 +59,27 @@ async function arrange(groupTabs) {
   }
 }
 
+async function handOver() {
+  if (!chrome.contextMenus || new URLSearchParams(location.search).has('open')) return false;
+  const [tabs, stored, self] = await Promise.all([
+    chrome.tabs.query({ windowType: 'normal' }),
+    chrome.storage.local.get(CHROME_PAGE_KEY),
+    chrome.tabs.getCurrent(),
+  ]);
+  if (!self || !wantsChromePage(stored[CHROME_PAGE_KEY], tabs)) return false;
+  await chrome.tabs.update(self.id, { url: CHROME_PAGE });
+  return true;
+}
+
+async function choosePage() {
+  const show = $('keep').checked;
+  await chrome.storage.local.set({ [CHROME_PAGE_KEY]: !show });
+  notify(show
+    ? 'New tabs show Tab Tidy.'
+    : 'New tabs now show Chrome’s page. To switch back, right-click the Tab Tidy icon in the toolbar.', undefined, !show);
+}
+
+$('keep').onchange = () => choosePage().catch(showError);
 $('group').onclick = () => arrange(!grouped);
 $('regroup').onclick = () => arrange(true);
 $('search').oninput = applySearch;
@@ -80,5 +103,11 @@ chrome.sessions?.onChanged.addListener(scheduleRender);
 
 $('version').textContent = `Tab Tidy ${chrome.runtime.getManifest().version}`;
 greet();
-refresh().catch(showError);
-checkVersion().catch(showError);
+$('keep-label').hidden = !chrome.contextMenus;
+handOver()
+  .catch(() => false)
+  .then((gone) => {
+    if (gone) return;
+    refresh().catch(showError);
+    checkVersion().catch(showError);
+  });

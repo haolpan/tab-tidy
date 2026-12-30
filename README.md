@@ -10,6 +10,12 @@ Tab Tidy replaces Chrome’s new tab page with a list of open web tabs across no
 
 Keep the unpacked folder in place. Removing the extension clears its local storage, including saved pages.
 
+## Choose your new tab page
+
+- Turn off **Show Tab Tidy on new tabs**, at the top right, to get Chrome's own new tab page instead.
+- To turn it back on, right-click the Tab Tidy icon in the toolbar and tick **Show Tab Tidy on new tabs**. **Open Tab Tidy** in the same menu shows the dashboard without changing the setting.
+- When no web tabs are open (pinned tabs don't count), a new tab shows Chrome's page even with the setting on.
+
 ## Organize your tab bar
 
 The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s tab bar only when you click it.
@@ -41,6 +47,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 | `storage` | Keep saved pages and the information needed to restore tab order |
 | `favicon` | Display site icons through Chrome’s local favicon endpoint |
 | `sessions` | List and reopen recently closed tabs |
+| `contextMenus` | Add the new tab page choice to the toolbar icon's right-click menu |
 
 Tab Tidy requests no host permissions and does not run in Incognito. It stores saved titles, full URLs and timestamps in Chrome’s local extension storage. Grouping also records tab IDs and URLs so it can restore order across restarts. Successful ungrouping clears that snapshot. Tab Tidy does not send this data to a server.
 

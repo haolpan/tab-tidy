@@ -12,8 +12,10 @@ Only `extension/` ships to Chrome. Keep tests, documentation and local tooling o
 | `background.js` | Register worker listeners, serialize requests and retry failed operations |
 | `background/organize.js` | Apply grouping plans through Chrome and persist the restore snapshot |
 | `background/save.js` | Save and close the current page from the toolbar button |
+| `background/menu.js` | Add the toolbar icon's right-click menu |
 | `shared/tabs.js` | Interpret tab URLs, idle time, search matches and duplicate keepers |
 | `shared/saved.js` | Define how a saved page is stored |
+| `shared/newtab.js` | Decide when a new tab shows Chrome's own page |
 | `shared/grouping.js` | Plan groups, determine ownership and reconstruct tab order |
 | `newtab.html`, `newtab/styles.css` | Page structure, themes, layout and motion |
 | `newtab/index.js` | Subscribe to browser events, refresh the page and send grouping requests |

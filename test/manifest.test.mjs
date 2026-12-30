@@ -20,6 +20,6 @@ test('the extension uses a Manifest V3 module worker and only its required permi
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.background.type, 'module');
   assert.equal(manifest.incognito, 'not_allowed');
-  assert.deepEqual([...manifest.permissions].sort(), ['favicon', 'sessions', 'storage', 'tabGroups', 'tabs']);
+  assert.deepEqual([...manifest.permissions].sort(), ['contextMenus', 'favicon', 'sessions', 'storage', 'tabGroups', 'tabs']);
   assert.deepEqual(manifest.host_permissions ?? [], []);
 });

@@ -1,4 +1,5 @@
 import { groupTabs, releaseLoneTabs, summary, ungroupTabs } from './background/organize.js';
+import { addIconMenu } from './background/menu.js';
 import { saveAndClose } from './background/save.js';
 
 async function retry(job, attempts = 4) {
@@ -47,6 +48,8 @@ async function flash(saved) {
   await chrome.action.setBadgeText({ text: saved ? '✓' : '!' });
   setTimeout(() => chrome.action.setBadgeText({ text: '' }), 1500);
 }
+
+addIconMenu();
 
 chrome.action.onClicked.addListener(async (tab) => {
   const saved = await saveAndClose(tab).catch((error) => {
