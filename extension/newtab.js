@@ -26,7 +26,7 @@ const button = (className, text, label, onclick) =>
   el('button', { type: 'button', className, textContent: text, ariaLabel: label, onclick });
 
 function iconButton(icon, label, onclick) {
-  return el('button', { type: 'button', className: 'act', innerHTML: ICONS[icon], ariaLabel: label, title: icon === 'save' ? 'Save for later' : 'Close', onclick });
+  return el('button', { type: 'button', className: `act ${icon}`, innerHTML: ICONS[icon], ariaLabel: label, title: icon === 'save' ? 'Save for later' : 'Close', onclick });
 }
 
 let expiry;
@@ -125,19 +125,18 @@ function siteCard([domain, members], copies) {
   const count = plural(members.length, 'tab');
   const saveAll = button('quiet', 'Save all', `Save all ${count} from ${domain} for later and close them`,
     () => saveTabs(members, `Saved ${count} from ${domain} for later.`));
-  const closeAll = button('quiet', 'Close all', `Close all ${count} from ${domain}`,
+  const closeAll = button('quiet danger', 'Close all', `Close all ${count} from ${domain}`,
     () => closeTabs(members, `Closed ${count} from ${domain}.`));
   return card(domain, members, colorOf(domain), copies,
     el('span', { className: 'all' }, keyed(saveAll, `saveall:${domain}`), keyed(closeAll, `all:${domain}`)));
 }
 
-function segment(name, count, color) {
-  const node = button('', '', `${name}, ${plural(count, 'tab')}`,
+function chip(name, count, color) {
+  const node = button('chip', name, `${name}, ${plural(count, 'tab')}`,
     () => document.getElementById(`site-${name}`).scrollIntoView());
-  node.title = node.ariaLabel;
-  node.style.flexGrow = count;
+  node.append(el('span', { className: 'count', textContent: count }));
   node.dataset.color = color;
-  return keyed(node, `bar:${name}`);
+  return keyed(node, `chip:${name}`);
 }
 
 function greet() {
@@ -191,6 +190,8 @@ async function render() {
 
   draw = () => {
     const focused = document.activeElement?.dataset.focus;
+    const sameKind = `[data-focus^="${focused?.split(':')[0]}:"]`;
+    const position = [...document.querySelectorAll(sameKind)].indexOf(document.activeElement);
     $('summary').textContent = tabCount
       ? `${plural(tabCount, 'tab')} on ${plural(sites.length, 'site')}`
       : 'All tidy';
@@ -198,9 +199,9 @@ async function render() {
     $('dedupe').textContent = `Close ${plural(copies.extra.length, 'duplicate')}`;
     const cards = several.map((site) => siteCard(site, copies));
     if (singles.length) cards.push(card('Everything else', singles, 'grey', copies));
-    const segments = several.map(([domain, members]) => segment(domain, members.length, colorOf(domain)));
-    if (singles.length) segments.push(segment('Everything else', singles.length, 'grey'));
-    $('bar').replaceChildren(...(segments.length > 1 ? segments : []));
+    const chips = several.map(([domain, members]) => chip(domain, members.length, colorOf(domain)));
+    if (singles.length) chips.push(chip('Everything else', singles.length, 'grey'));
+    $('sites').replaceChildren(...(chips.length > 1 ? chips : []));
     $('open').replaceChildren(
       ...(cards.length
         ? cards
@@ -211,7 +212,11 @@ async function render() {
         ? saved.map(savedRow)
         : [el('li', { className: 'empty', textContent: 'Nothing saved yet. The bookmark button on a tab keeps it here and closes it.' })]),
     );
-    if (focused) document.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
+    if (focused) {
+      const others = document.querySelectorAll(sameKind);
+      const next = others[Math.min(position, others.length - 1)];
+      (document.querySelector(`[data-focus="${CSS.escape(focused)}"]`) ?? next)?.focus();
+    }
   };
 
   if (!$('grouping').disabled) $('grouping').checked = Boolean(stored.grouping);
