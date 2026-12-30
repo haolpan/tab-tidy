@@ -1,6 +1,6 @@
 import { GROUPING_KEY, isOurs, looseTabs } from '../shared/grouping.js';
 import { SAVED_PREFIX } from '../shared/saved.js';
-import { domainOf, duplicates, urlOf } from '../shared/tabs.js';
+import { addressHints, domainOf, duplicates, urlOf } from '../shared/tabs.js';
 
 function isSavedPage([key, item]) {
   return key.startsWith(SAVED_PREFIX) && typeof item?.url === 'string' &&
@@ -20,6 +20,16 @@ function recoverable(sessions, taken) {
   return found;
 }
 
+function copiesTogether(members) {
+  const byUrl = new Map();
+  for (const tab of members) {
+    const url = urlOf(tab);
+    if (!byUrl.has(url)) byUrl.set(url, []);
+    byUrl.get(url).push(tab);
+  }
+  return [...byUrl.values()].flat();
+}
+
 export function dashboard(tabs, groups, stored, sessions = []) {
   const byDomain = new Map();
   for (const tab of tabs) {
@@ -28,7 +38,9 @@ export function dashboard(tabs, groups, stored, sessions = []) {
     if (!byDomain.has(domain)) byDomain.set(domain, []);
     byDomain.get(domain).push(tab);
   }
-  const sites = [...byDomain].sort(([a], [b]) => a.localeCompare(b));
+  const sites = [...byDomain]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([domain, members]) => [domain, copiesTogether(members)]);
   const saved = Object.entries(stored).filter(isSavedPage).sort(([, a], [, b]) => b.at - a.at);
   const closed = recoverable(sessions, new Set([...tabs.map(urlOf), ...saved.map(([, item]) => item.url)]));
   const copies = duplicates(tabs);
@@ -42,6 +54,7 @@ export function dashboard(tabs, groups, stored, sessions = []) {
     saved,
     closed,
     copies: { all: copies.all, extra: extraIds },
+    hints: addressHints(sites.flatMap(([, members]) => members)),
     extraTabs: tabs.filter((tab) => extraIds.has(tab.id)),
     grouped,
     loose,

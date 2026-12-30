@@ -18,6 +18,31 @@ export function matches(text, query) {
   return query.toLowerCase().split(/\s+/).every((word) => haystack.includes(word));
 }
 
+export function addressHints(tabs) {
+  const byTitle = new Map();
+  for (const tab of tabs) {
+    const url = urlOf(tab);
+    const domain = domainOf(url);
+    if (!domain) continue;
+    const key = `${domain} ${tab.title}`;
+    if (!byTitle.has(key)) byTitle.set(key, []);
+    byTitle.get(key).push([tab.id, url]);
+  }
+  const hints = new Map();
+  for (const same of byTitle.values()) {
+    const [[, first]] = same;
+    let shared = 0;
+    while (shared < first.length && same.every(([, url]) => url[shared] === first[shared])) shared += 1;
+    if (same.every(([, url]) => url.length === shared)) continue;
+    const head = first.slice(0, shared);
+    const mark = Math.max(...['/', '?', '&', '#'].map((each) => head.lastIndexOf(each, shared - 2))) + 1;
+    const path = new URL(first).origin.length + 1;
+    const start = shared >= path ? Math.max(mark, path) : mark;
+    for (const [id, url] of same) hints.set(id, url.slice(start));
+  }
+  return hints;
+}
+
 export function duplicates(tabs) {
   const byUrl = new Map();
   for (const tab of tabs) {

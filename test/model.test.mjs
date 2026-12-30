@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wantsChromePage } from '../extension/shared/newtab.js';
-import { matches } from '../extension/shared/tabs.js';
+import { addressHints, matches } from '../extension/shared/tabs.js';
 import { dashboard } from '../extension/newtab/model.js';
 
 const tab = (id, url, extra) => ({ id, url, windowId: 1, groupId: -1, active: false, pinned: false, ...extra });
@@ -70,4 +70,22 @@ test('Chrome\'s new tab page shows when chosen, or when there are no web tabs to
   assert.equal(wantsChromePage(false, [web]), false);
   assert.equal(wantsChromePage(true, [web]), true);
   assert.equal(wantsChromePage(false, [{ url: 'chrome://settings/' }, { ...web, pinned: true }]), true);
+});
+
+test('copies of one page sit together, and look-alike titles show where the addresses differ', () => {
+  const tab = (id, url, title = 'Board') => ({ id, url, title, windowId: 1, pinned: false });
+  const tabs = [
+    tab(1, 'https://a.com/boards/7?view=mine'),
+    tab(2, 'https://a.com/other', 'Other'),
+    tab(3, 'https://a.com/boards/7'),
+    tab(4, 'https://a.com/boards/7?view=mine'),
+  ];
+  const { sites, hints } = dashboard(tabs, [], {});
+  assert.deepEqual(sites[0][1].map((t) => t.id), [1, 4, 2, 3]);
+  assert.deepEqual([...hints].sort(([a], [b]) => a - b), [[1, '7?view=mine'], [3, '7'], [4, '7?view=mine']]);
+});
+
+test('an address hint does not repeat the site name', () => {
+  const tabs = [1, 2].map((id) => ({ id, url: `https://b.com/${id}`, title: 'Page' }));
+  assert.deepEqual([...addressHints(tabs).values()], ['1', '2']);
 });

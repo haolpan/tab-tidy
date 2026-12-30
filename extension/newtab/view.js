@@ -91,7 +91,7 @@ function searchable(node, title, url) {
   return node;
 }
 
-function tabRow(tab, copies) {
+function tabRow(tab, { copies, hints }) {
   const url = urlOf(tab);
   const title = tab.title || url;
   const copy = copies.all.has(tab.id);
@@ -102,6 +102,11 @@ function tabRow(tab, copies) {
     type: 'button', className: 'title', textContent: title,
     title: [title, url, unused].filter(Boolean).join('\n'), onclick: action(() => focusTab(tab)),
   });
+  const hint = hints.get(tab.id);
+  const name = keyed(link, `title:${tab.id}`);
+  const label = hint
+    ? el('span', { className: 'text' }, name, el('span', { className: 'where', textContent: hint }))
+    : name;
   const save = iconButton('save', 'Save for later and close', `Save "${title}" for later and close it`,
     action(() => saveTabs([tab]), `Saved "${title}" for later.`));
   const close = iconButton('close', 'Close tab', `Close "${title}"`,
@@ -110,14 +115,14 @@ function tabRow(tab, copies) {
   if (unused) icon.append(el('span', { className: 'age', textContent: `${idle}d`, role: 'img', ariaLabel: unused, title: unused }));
   return animated(searchable(el('li', { className: extra ? 'dupe' : '' },
     icon,
-    keyed(link, `title:${tab.id}`),
+    label,
     ...(copy ? [el('span', { className: extra ? 'badge' : 'badge keep', textContent: extra ? 'Extra copy' : 'Keeping' })] : []),
     keyed(save, `save:${tab.id}`),
     keyed(close, `close:${tab.id}`),
   ), title, url), `tab-${tab.id}`, 'row');
 }
 
-function card(name, members, color, copies, ...extras) {
+function card(name, members, color, notes, ...extras) {
   const node = el('article', {},
     el('header', {},
       el('span', { className: 'tab' },
@@ -126,19 +131,19 @@ function card(name, members, color, copies, ...extras) {
       ),
       ...extras,
     ),
-    el('ul', {}, ...members.map((tab) => tabRow(tab, copies))),
+    el('ul', {}, ...members.map((tab) => tabRow(tab, notes))),
   );
   node.dataset.color = color;
   return animated(node, `site-${name}`, 'card');
 }
 
-function siteCard([domain, members], copies) {
+function siteCard([domain, members], notes) {
   const count = plural(members.length, 'tab');
   const saveAll = button('quiet', 'Save all', `Save all ${count} from ${domain} for later and close them`,
     action(() => saveTabs(members), `Saved ${count} from ${domain} for later.`));
   const closeAll = button('quiet danger', 'Close all', `Close all ${count} from ${domain}`,
     action(() => closeTabs(members), `Closed ${count} from ${domain}.`));
-  return card(domain, members, colorOf(domain), copies,
+  return card(domain, members, colorOf(domain), notes,
     el('span', { className: 'all' }, keyed(saveAll, `saveall:${domain}`), keyed(closeAll, `all:${domain}`)));
 }
 
@@ -217,7 +222,7 @@ function choreograph() {
   places = next;
 }
 
-function draw({ sites, saved, closed, copies, extraTabs }) {
+function draw({ sites, saved, closed, copies, hints, extraTabs }) {
   const tabCount = sites.reduce((sum, [, members]) => sum + members.length, 0);
   const several = sites.filter(([, members]) => members.length > 1);
   const singles = sites.filter(([, members]) => members.length === 1).flatMap(([, members]) => members);
@@ -234,8 +239,9 @@ function draw({ sites, saved, closed, copies, extraTabs }) {
     () => closeTabs(extraTabs, { checkDuplicates: true }),
     `Closed ${plural(extraTabs.length, 'duplicate')}. One copy of each is still open.`,
   );
-  const cards = several.map((site) => siteCard(site, copies));
-  if (singles.length) cards.push(card('Everything else', singles, 'grey', copies));
+  const notes = { copies, hints };
+  const cards = several.map((site) => siteCard(site, notes));
+  if (singles.length) cards.push(card('Everything else', singles, 'grey', notes));
   $('open').replaceChildren(
     ...(cards.length
       ? cards

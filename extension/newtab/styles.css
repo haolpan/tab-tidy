@@ -57,7 +57,7 @@ h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; font-weight: 700; letter-s
 .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
 #search, .tool, #dedupe { height: 40px; box-sizing: border-box; border: 0; border-radius: var(--pill); }
-#search { width: 360px; max-width: 100%; padding: 0 16px; background: var(--cotton); box-shadow: inset 0 0 0 1px var(--rule), inset 0 2px 4px var(--shadow); color: inherit; font: inherit; }
+#search { width: 480px; max-width: 100%; padding: 0 16px; background: var(--cotton); box-shadow: inset 0 0 0 1px var(--rule), inset 0 2px 4px var(--shadow); color: inherit; font: inherit; }
 #search::placeholder { color: var(--muted); }
 .tool, #dedupe { padding: 0 16px; font-weight: 600; box-shadow: var(--edge), var(--cast); }
 .tool { background: var(--cotton); color: var(--ink); }
@@ -101,6 +101,10 @@ li.dupe { background: var(--dupe); }
 li img { flex: none; }
 .title, li a { flex: 1; min-width: 0; margin: 0; border: solid transparent; border-width: 8px 0; overflow: hidden; overflow-wrap: anywhere; line-height: 1.35; text-align: left; color: inherit; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .title { background: none; padding: 0; }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 8px 0; }
+.text .title { flex: none; border-width: 0; }
+.where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--muted); }
+aside .title, aside li a { -webkit-line-clamp: 4; }
 li a { text-decoration: none; }
 li a:hover, .title:hover { color: var(--coral-deep); }
 
@@ -133,7 +137,8 @@ li.empty { padding: 0 12px 8px; }
 footer { margin-top: 32px; font-size: 0.75rem; color: var(--muted); }
 
 @media (min-width: 1200px) {
-  body { max-width: 1480px; }
+  body { max-width: 1560px; }
+  main { grid-template-columns: minmax(0, 1fr) 360px; }
   #open:has(> article + article) { display: block; columns: 2; column-gap: 16px; }
   #open:has(> article + article) article { break-inside: avoid; margin-bottom: 16px; }
 }
