@@ -34,7 +34,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 - A tab you haven't opened for 3 days or more shows the number of days, such as **3d**, under its icon.
 - **Search** filters open tabs, saved pages and recently closed pages by title or address. **Enter** opens the first match.
 - **Saved for later** shows the newest 5 pages. **Show all** opens the rest, and search looks through all of them.
-- **Recently closed** lists up to 10 pages from Chrome's own history of closed tabs, leaving out pages that are open or saved. Click one to reopen it.
+- **Recently closed** lists up to 10 pages from Chrome's own history of closed tabs, leaving out saved pages and pages you have opened again since. Click one to reopen it.
 - Copies of a page sit next to each other. Tabs on one site that share a title but not an address show the differing part underneath.
 - **Close duplicates** compares full addresses, including query strings and fragments. Pinned tabs are kept. Otherwise, an active copy takes priority, followed by the most recently used copy.
 - **Save** and **Save all** store one entry per address before closing the selected tabs.

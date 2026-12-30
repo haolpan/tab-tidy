@@ -267,8 +267,11 @@ function draw({ sites, saved, closed, copies, hints, extraTabs }) {
     allSaved = !allSaved;
     applySearch();
   };
-  $('closed').hidden = !closed.length;
-  $('recent').replaceChildren(...closed.map(closedRow));
+  $('recent').replaceChildren(
+    ...(closed.length
+      ? closed.map(closedRow)
+      : [el('li', { className: 'empty', textContent: 'Tabs you close show up here.' })]),
+  );
   choreograph();
   applySearch();
   if (focused) {

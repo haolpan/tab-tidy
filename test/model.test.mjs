@@ -44,17 +44,21 @@ test('saved rows accept older entries, sort newest first and ignore malformed or
   assert.deepEqual(dashboard([], [], stored).saved.map(([, item]) => item.title), ['B', 'A']);
 });
 
-test('recently closed leaves out open, saved, repeated and internal pages', () => {
+test('recently closed leaves out saved, repeated, internal and since reopened pages', () => {
   const tab = (url, sessionId) => ({ url, sessionId, title: url });
+  const session = (url, sessionId) => ({ lastModified: 100, tab: tab(url, sessionId) });
   const sessions = [
-    { tab: tab('https://open.com/', '1') },
-    { tab: tab('https://kept.com/', '2') },
-    { tab: tab('chrome://settings/', '3') },
-    { tab: tab('https://gone.com/', '4') },
-    { window: { tabs: [tab('https://gone.com/', '5'), tab('https://window.com/', '6')] } },
+    session('https://reopened.com/', '1'),
+    session('https://kept.com/', '2'),
+    session('chrome://settings/', '3'),
+    session('https://copy.com/', '4'),
+    { lastModified: 100, window: { tabs: [tab('https://copy.com/', '5'), tab('https://window.com/', '6')] } },
   ];
   const stored = { 'saved:https://kept.com/': { url: 'https://kept.com/', title: 'Kept', at: 1 } };
-  const open = [{ id: 1, windowId: 1, url: 'https://open.com/' }];
+  const open = [
+    { id: 1, windowId: 1, url: 'https://reopened.com/', lastAccessed: 100_500 },
+    { id: 2, windowId: 1, url: 'https://copy.com/', lastAccessed: 99_000 },
+  ];
   assert.deepEqual(dashboard(open, [], stored, sessions).closed.map((t) => t.sessionId), ['4', '6']);
 });
 
