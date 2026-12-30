@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -114,8 +114,19 @@ export async function launch() {
       }
     }
 
+    async function shot(path, { width = 1440, scheme = 'light' } = {}) {
+      await call('Page.bringToFront');
+      const size = (height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+      await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+      await size(780);
+      await size(await run(() => Math.max(780, document.documentElement.scrollHeight)));
+      await run(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
+      const { data } = await call('Page.captureScreenshot');
+      await writeFile(path, Buffer.from(data, 'base64'));
+    }
+
     await until(() => run(() => location.protocol !== 'about:' && document.readyState === 'complete'), url);
-    return { run, click, press };
+    return { run, click, press, shot };
   }
 
   async function close() {

@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test",
     "verify": "node --test browser/checks.mjs",
-    "check": "npm test && npm run verify"
+    "check": "npm test && npm run verify",
+    "look": "node browser/look.mjs"
   }
 }

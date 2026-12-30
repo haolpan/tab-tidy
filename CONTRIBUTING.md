@@ -49,7 +49,12 @@ The first line turns on the git hooks, once per clone. `npm run check` is the sa
 | `npm test` | Logic, with simulated Chrome APIs, and the rules of this repository |
 | `npm run verify` | The real extension in a throwaway headless Chrome, clicked like a user would |
 
-`browser/checks.mjs` never touches your own Chrome profile or tabs. Set `CHROME` if Chrome is installed somewhere unusual. It does not cover the right-click menus, the toolbar button, the look of the page or restarting the worker, so check those by hand in a disposable profile when you change them.
+`browser/checks.mjs` never touches your own Chrome profile or tabs. Set `CHROME` if Chrome is installed somewhere unusual. It does not cover the right-click menus, the toolbar button or restarting the worker, so check those by hand in a disposable profile when you change them.
+
+Checks only catch what they were written for. After a change to how the page looks or behaves, also look at it:
+
+- `npm run look` fills a throwaway Chrome with sample tabs and saves light, dark and narrow screenshots. It prints their paths. Open them.
+- To try something the checks do not, write a temporary script outside the repository that imports `launch` from `browser/chrome.mjs`, then click, read the page and take screenshots with it.
 
 ## Mistakes become checks
 
