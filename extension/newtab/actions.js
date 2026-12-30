@@ -1,4 +1,4 @@
-import { GROUPING_KEY, userGroups } from '../shared/grouping.js';
+import { GROUPING_KEY, NO_GROUP, userGroups } from '../shared/grouping.js';
 import { savedEntry } from '../shared/saved.js';
 import { duplicates, urlOf } from '../shared/tabs.js';
 
@@ -17,21 +17,44 @@ async function verifyTabs(tabs, checkDuplicates = false) {
       throw new Error('Your tabs changed. Check the list and try again.');
     }
   }
+  return current;
 }
 
-async function reopen(tabs) {
+async function regroup({ id, title, color, collapsed, members }, reopened) {
+  const current = await chrome.tabs.query({ windowType: 'normal' });
+  const free = new Set(current.filter((tab) => tab.groupId === NO_GROUP || tab.groupId === id).map((tab) => tab.id));
+  const tabIds = members.map((tab) => reopened.get(tab.id)?.id ?? tab.id).filter((tabId) => free.has(tabId));
+  let groupId = id;
+  try {
+    await chrome.tabs.group({ tabIds, groupId });
+  } catch {
+    const { windowId } = members.map((tab) => reopened.get(tab.id)).find(Boolean);
+    groupId = await chrome.tabs.group({ tabIds, createProperties: { windowId } });
+    await chrome.tabGroups.update(groupId, { title, color, collapsed });
+    await chrome.tabGroups.move(groupId, { index: members[0].index }).catch(() => {});
+  }
+  const [first] = await chrome.tabs.query({ groupId });
+  for (const [offset, tabId] of tabIds.entries()) await chrome.tabs.move(tabId, { index: first.index + offset });
+}
+
+async function reopen(tabs, groups) {
+  const reopened = new Map();
   for (const tab of tabs) {
     const url = urlOf(tab);
-    const made = await chrome.tabs.create({ url, windowId: tab.windowId, active: false })
-      .catch(() => chrome.tabs.create({ url, active: false }));
-    if (tab.groupId >= 0) await chrome.tabs.group({ tabIds: made.id, groupId: tab.groupId }).catch(() => {});
+    reopened.set(tab.id, await chrome.tabs.create({ url, windowId: tab.windowId, active: false })
+      .catch(() => chrome.tabs.create({ url, active: false })));
   }
+  for (const group of groups) await regroup(group, reopened);
 }
 
 export async function closeTabs(tabs, { checkDuplicates = false } = {}) {
-  await verifyTabs(tabs, checkDuplicates);
-  await chrome.tabs.remove(tabs.map((tab) => tab.id));
-  return () => reopen(tabs);
+  const current = await verifyTabs(tabs, checkDuplicates);
+  const closing = new Set(tabs.map((tab) => tab.id));
+  const groups = (await chrome.tabGroups.query({}))
+    .map((group) => ({ ...group, members: current.filter((tab) => tab.groupId === group.id) }))
+    .filter((group) => group.members.some((tab) => closing.has(tab.id)));
+  await chrome.tabs.remove([...closing]);
+  return () => reopen(current.filter((tab) => closing.has(tab.id)), groups);
 }
 
 export async function saveTabs(tabs) {

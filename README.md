@@ -42,7 +42,7 @@ The dashboard always lists tabs by site. **Group tab bar** arranges Chrome’s t
 - **Save** and **Save all** store one entry per address before closing the selected tabs.
 - Click a saved title to open it and keep the entry. **Move back to tabs** opens it in the background and removes the entry.
 - A page you save, close or bring back flies to its new place and glows: coral for saved, grey for closed and green for open again. With **Reduce motion** turned on, nothing moves.
-- **Undo** is available for the latest close, save, move back or removal for about ten seconds. Reopening a URL cannot recover form drafts or page history, or rebuild a group once its last tab has closed.
+- **Undo** is available for the latest close, save, move back or removal for about ten seconds. Closed tabs go back into their tab group, which is rebuilt with its name and colour if it has gone. Reopening a URL cannot recover form drafts or page history.
 
 ## Permissions and privacy
 

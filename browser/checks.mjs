@@ -137,6 +137,35 @@ scenario('a hand-made group keeps its name, colour and tabs, and has its own car
   await until(async () => (await theirs()).includes('a.test/1'), 'Undo to put the tab back in its group');
 });
 
+const groupsNow = (page) => page.run(async () => {
+  const tabs = await chrome.tabs.query({});
+  return (await chrome.tabGroups.query({})).map((group) => [group.title, group.color, group.collapsed,
+    ...tabs.filter((t) => t.groupId === group.id).map((t) => `${t.index} ${t.url.slice(7)}`)]);
+});
+
+scenario('Undo rebuilds a group that lost all its tabs', ['b.test/1', 'a.test/1', 'c.test/1', 'a.test/2'], async (page) => {
+  await page.run(async () => {
+    const tabs = await chrome.tabs.query({});
+    const id = await chrome.tabs.group({ tabIds: tabs.filter((t) => /(a|c)\.test\/1/.test(t.url)).map((t) => t.id) });
+    await chrome.tabGroups.update(id, { title: 'Trip', color: 'pink', collapsed: true });
+  });
+  const before = await groupsNow(page);
+  await page.click('[data-focus^="all:group:"]');
+  await until(async () => (await groupsNow(page)).length === 0, 'the group to close');
+  await page.click('.undo');
+  await until(async () => JSON.stringify(await groupsNow(page)) === JSON.stringify(before), `the group back as ${JSON.stringify(before)}`);
+});
+
+scenario('Undo rebuilds a site group that was dissolved when one tab was left', ['a.test/1', 'a.test/2', 'b.test/1'], async (page) => {
+  await page.click('#group');
+  await until(() => page.run(() => !document.querySelector('#group').disabled && document.querySelector('#group').textContent === 'Ungroup tab bar'), 'the site group');
+  const before = await groupsNow(page);
+  await page.click(`${row('#open', 'a.test/1')} .act.close`);
+  await until(async () => (await groupsNow(page)).length === 0, 'the last tab to be released');
+  await page.click('.undo');
+  await until(async () => JSON.stringify(await groupsNow(page)) === JSON.stringify(before), `the group back as ${JSON.stringify(before)}`);
+});
+
 scenario('search outlines the row that Enter opens', ['a.test/1', 'b.test/1'], async (page) => {
   await page.click('#search');
   await page.run(() => {

@@ -70,6 +70,7 @@ Put the mistake back and watch the new check fail before you keep it.
 | A double click threw away Undo | A journey in `browser/checks.mjs` |
 | The page crashed before a new permission was granted | `test/page.test.mjs` |
 | A hand-made group was treated as Tab Tidy's own | A journey in `browser/checks.mjs` |
+| Undo brought tabs back without their group | A journey in `browser/checks.mjs` |
 | The docs fell behind the code | `test/repo.test.mjs` |
 | A change was published although a check had failed | `.githooks/pre-push` |
 
