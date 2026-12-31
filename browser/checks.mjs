@@ -37,7 +37,7 @@ const activeUrl = (page) => page.run(async () => (await chrome.tabs.query({ acti
 const order = (page) => page.run(async () =>
   (await chrome.tabs.query({})).filter((t) => t.url.startsWith('http')).map((t) => t.url.slice(7)));
 
-scenario('tabs are listed by site and the extra copy is marked', ['b.test/1', 'a.test/1', 'a.test/2', 'c.test/x', 'c.test/x'], async (page) => {
+scenario('tabs are listed by site and the duplicate is marked', ['b.test/1', 'a.test/1', 'a.test/2', 'c.test/x', 'c.test/x'], async (page) => {
   assert.deepEqual(await page.run(() => [...document.querySelectorAll('#open h2')].map((n) => n.textContent)),
     ['a.test', 'c.test', 'Everything else']);
   assert.equal(await page.run(() => document.querySelectorAll('#open li.dupe').length), 1);

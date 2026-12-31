@@ -13,6 +13,11 @@ export function domainOf(url) {
   }
 }
 
+export const shortTitle = (title) => {
+  const letters = [...title];
+  return letters.length > 40 ? `${letters.slice(0, 39).join('').trimEnd()}…` : title;
+};
+
 export const idleDays = (tab, now = Date.now()) =>
   !tab.active && tab.lastAccessed ? Math.max(0, Math.floor((now - tab.lastAccessed) / 86_400_000)) : 0;
 

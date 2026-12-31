@@ -29,7 +29,7 @@ function scheduleRender() {
 }
 
 function describe(on, { ok, error, groups, tabs }) {
-  if (!ok) return `Chrome stopped part of that: ${error}. Try the button again.`;
+  if (!ok) return `Couldn’t finish that action. ${error}`;
   if (!on) return 'Tabs are back where they were.';
   if (!groups) return 'Nothing to group yet. A site needs 2 or more tabs in the same window.';
   return `Grouped ${plural(tabs, 'tab')} into ${plural(groups, 'group')}. Tabs you open from now on stay where they are.`;

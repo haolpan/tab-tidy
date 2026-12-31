@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { colorOf, loneTabs, looseTabs, originalOrder, ownedGroups, plan, userGroups, NO_GROUP } from '../extension/shared/grouping.js';
-import { domainOf, duplicates } from '../extension/shared/tabs.js';
+import { domainOf, duplicates, shortTitle } from '../extension/shared/tabs.js';
 
 const tab = (id, url, extra) => ({ id, url, groupId: NO_GROUP, pinned: false, active: false, ...extra });
 
@@ -122,4 +122,10 @@ test('a missing group title is not evidence of ownership', () => {
 test('a damaged grouping record owns nothing and keeps the current order', () => {
   assert.deepEqual(ownedGroups([{ id: 7, title: 'a.com', color: colorOf('a.com') }], null), {});
   assert.deepEqual(originalOrder([tab(2, 'https://a.com'), tab(1, 'https://b.com')], null).map((t) => t.id), [2, 1]);
+});
+
+test('a long page title is cut to 40 characters in banners', () => {
+  assert.equal(shortTitle('a'.repeat(40)), 'a'.repeat(40));
+  assert.equal(shortTitle('a'.repeat(41)), `${'a'.repeat(39)}…`);
+  assert.equal(shortTitle('😀'.repeat(41)), `${'😀'.repeat(39)}…`);
 });

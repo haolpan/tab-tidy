@@ -1,5 +1,5 @@
 import { colorOf } from '../shared/grouping.js';
-import { domainOf, idleDays, matches, urlOf } from '../shared/tabs.js';
+import { domainOf, idleDays, matches, shortTitle, urlOf } from '../shared/tabs.js';
 import { closeTabs, focusTab, moveBack, removeSaved, reopenClosed, restoreClosed, saveTabs } from './actions.js';
 
 const IDLE_DAYS = 3;
@@ -119,15 +119,15 @@ function tabRow(tab, { copies, hints }) {
     ? el('span', { className: 'text' }, name, el('span', { className: 'where', textContent: hint }))
     : name;
   const save = iconButton('save', 'Save for later and close', `Save "${title}" for later and close it`,
-    action(() => saveTabs([tab]), `Saved "${title}" for later.`));
+    action(() => saveTabs([tab]), `Saved "${shortTitle(title)}" for later.`));
   const close = iconButton('close', 'Close tab', `Close "${title}"`,
-    action(() => closeTabs([tab]), `Closed "${title}".`));
+    action(() => closeTabs([tab]), `Closed "${shortTitle(title)}".`));
   const icon = el('span', { className: 'icon' }, favicon(url));
   if (unused) icon.append(el('span', { className: 'age', textContent: `${idle}d`, role: 'img', ariaLabel: unused, title: unused }));
   return animated(searchable(el('li', { className: extra ? 'dupe' : '' },
     icon,
     label,
-    ...(copy ? [el('span', { className: extra ? 'badge' : 'badge keep', textContent: extra ? 'Extra copy' : 'Keeping' })] : []),
+    ...(copy ? [el('span', { className: extra ? 'badge' : 'badge keep', textContent: extra ? 'Duplicate' : 'Keeping' })] : []),
     keyed(save, `save:${tab.id}`),
     keyed(close, `close:${tab.id}`),
   ), title, url), `tab-${tab.id}`, 'row');
@@ -183,9 +183,9 @@ function savedRow([key, item], openTabs) {
     };
   }
   const back = iconButton('back', 'Move back to tabs', `Move "${title}" back to tabs`,
-    action(() => moveBack(key, item), `Moved "${title}" back to your tabs.`));
+    action(() => moveBack(key, item), `Moved "${shortTitle(title)}" back to your tabs.`));
   const remove = iconButton('close', 'Remove from list', `Remove "${title}"`,
-    action(() => removeSaved(key, item), `Removed "${title}".`));
+    action(() => removeSaved(key, item), `Removed "${shortTitle(title)}".`));
   return animated(searchable(el('li', {},
     favicon(url),
     keyed(link, `link:${key}`),
@@ -202,7 +202,7 @@ function closedRow(tab) {
     title: `${title}\n${url}`, onclick: action(() => reopenClosed(tab)),
   });
   const restore = iconButton('back', 'Reopen and stay here', `Reopen "${title}" and stay here`,
-    action(() => restoreClosed(tab), `Reopened "${title}".`));
+    action(() => restoreClosed(tab), `Reopened "${shortTitle(title)}".`));
   return animated(searchable(el('li', {},
     favicon(url),
     keyed(link, `closed:${sessionId}`),
