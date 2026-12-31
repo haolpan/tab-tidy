@@ -21,7 +21,7 @@ function el(tag, props = {}, ...children) {
 }
 
 function animated(node, name, kind) {
-  node.style.viewTransitionName = name.replace(/[^a-z0-9-]/gi, '_');
+  node.style.viewTransitionName = CSS.escape(name);
   node.style.viewTransitionClass = kind;
   return node;
 }
@@ -63,6 +63,7 @@ function action(run, message) {
     } catch (error) {
       running = false;
       showError(error);
+      document.dispatchEvent(new Event('stale'));
     }
   };
 }
@@ -74,10 +75,13 @@ export function notify(text, undo, keep) {
   clearTimeout(expiry);
   status.replaceChildren(el('span', { textContent: text }));
   if (undo) {
-    status.append(button('undo', 'Undo', 'Undo', async () => {
+    const back = button('undo', 'Undo', 'Undo', async (event) => {
+      if (event.currentTarget.matches(':focus-visible')) $('search').focus({ preventScroll: true });
       status.replaceChildren();
       await undo().catch(showError);
-    }));
+    });
+    back.ariaKeyShortcuts = 'Control+Z Meta+Z';
+    status.append(back);
   }
   if (keep) return;
   expiry = setTimeout(function hide() {
@@ -106,7 +110,7 @@ function tabRow(tab, { copies, hints }) {
   const idle = idleDays(tab);
   const unused = idle >= IDLE_DAYS ? `Not opened for ${idle} days` : '';
   const link = el('button', {
-    type: 'button', className: 'title', textContent: title,
+    type: 'button', className: 'title', textContent: title, dir: 'auto',
     title: [title, url, unused].filter(Boolean).join('\n'), onclick: () => focusTab(tab).catch(showError),
   });
   const hint = hints.get(tab.id);
@@ -133,7 +137,7 @@ function card(key, name, members, color, notes, ...extras) {
   const node = el('article', {},
     el('header', {},
       el('span', { className: 'tab' },
-        el('h2', { textContent: name }),
+        el('h2', { textContent: name, title: name, dir: 'auto' }),
         el('span', { className: 'count', textContent: members.length }),
       ),
       ...extras,
@@ -147,7 +151,7 @@ function card(key, name, members, color, notes, ...extras) {
 function actionCard(key, name, from, members, color, notes) {
   const count = plural(members.length, 'tab');
   const saveAll = button('quiet', 'Save all', `Save all ${count} from ${from} for later and close them`,
-    action(() => saveTabs(members), `Saved ${count} from ${from} for later.`));
+    action(() => saveTabs(members), `Saved ${plural(new Set(members.map(urlOf)).size, 'page')} from ${from} for later.`));
   const closeAll = button('quiet danger', 'Close all', `Close all ${count} from ${from}`,
     action(() => closeTabs(members), `Closed ${count} from ${from}.`));
   return card(key, name, members, color, notes,
@@ -167,8 +171,9 @@ export function greet() {
 }
 
 function savedRow([key, item], openTabs) {
-  const { url, title } = item;
-  const link = el('a', { href: url, textContent: title, title: `${title}\n${url}` });
+  const { url } = item;
+  const title = item.title || url;
+  const link = el('a', { href: url, textContent: title, dir: 'auto', title: `${title}\n${url}` });
   const open = openTabs.get(url);
   if (open) {
     link.onclick = (event) => {
@@ -193,7 +198,7 @@ function closedRow(tab) {
   const { url, sessionId } = tab;
   const title = tab.title || url;
   const link = el('button', {
-    type: 'button', className: 'title', textContent: title,
+    type: 'button', className: 'title', textContent: title, dir: 'auto',
     title: `${title}\n${url}`, onclick: action(() => reopenClosed(tab)),
   });
   const restore = iconButton('back', 'Reopen and stay here', `Reopen "${title}" and stay here`,
@@ -268,6 +273,7 @@ function draw({ theirs, sites, saved, closed, openTabs, copies, hints, extraTabs
   $('summary').textContent = tabCount
     ? `${plural(tabCount, 'tab')} on ${plural(siteCount, 'site')}`
     : 'All tidy';
+  const dedupeLeaving = !extraTabs.length && $('dedupe').matches(':focus-visible');
   $('dedupe').hidden = !extraTabs.length;
   $('dedupe').textContent = `Close ${plural(extraTabs.length, 'duplicate')}`;
   $('dedupe').onclick = action(
@@ -306,12 +312,14 @@ function draw({ theirs, sites, saved, closed, openTabs, copies, hints, extraTabs
     const next = others[Math.min(position, others.length - 1)];
     (document.querySelector(`[data-focus="${CSS.escape(focused)}"]`) ?? next)?.focus({ preventScroll: true });
   }
+  if (dedupeLeaving) $('search').focus({ preventScroll: true });
 }
 
 let drawn;
 let shown;
 let latest;
 let moving;
+let movedAt;
 
 function unnameOffscreen(keep = new Set()) {
   const nodes = [...document.querySelectorAll('#open article, li[data-url]')];
@@ -339,6 +347,7 @@ function paint() {
   if (same) return draw(model);
   const { named } = unnameOffscreen();
   let after;
+  movedAt = performance.now();
   moving = document.startViewTransition(() => {
     draw(model);
     after = unnameOffscreen(named);
@@ -350,6 +359,17 @@ function paint() {
     if (latest !== model) paint();
   });
 }
+
+document.addEventListener('mousedown', (event) => {
+  const { target, button, ctrlKey, metaKey, shiftKey, clientX, clientY } = event;
+  if (!moving || target !== document.documentElement || button || ctrlKey || metaKey || shiftKey) return;
+  if (performance.now() - movedAt < 200) return;
+  moving.skipTransition();
+  const control = document.elementFromPoint(clientX, clientY)?.closest('button, a, input');
+  if (!control?.matches('input')) return control?.click();
+  event.preventDefault();
+  control.focus();
+});
 
 export function render(model) {
   latest = model;

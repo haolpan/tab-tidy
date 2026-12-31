@@ -33,7 +33,7 @@ If you only have pinned tabs or Chrome pages open, you'll see Chrome's usual new
 - **Find a tab.** Search by title or address, then press **Enter** to open the highlighted result.
 - **Close duplicates.** Check tabs marked **Extra copy** for unsaved work. The button above the list shows how many duplicates it will close.
 - **Save for later.** Click the bookmark icon beside a tab to save the link and close the tab. Click the saved title to reopen it.
-- **Reopen a tab.** Click **Undo** right away or pick a page from **Recently closed**.
+- **Reopen a tab.** Click **Undo** right away (you can also press **Ctrl+Z**, or **⌘Z** on Mac) or pick a page from **Recently closed**.
 
 ## More help
 

@@ -29,6 +29,8 @@ export async function until(check, what, timeout = 10_000) {
 
 export async function launch() {
   const server = createServer((request, response) => {
+    if (request.url === '/hang') return;
+    if (request.url === '/moved') return response.writeHead(302, { location: '/landed' }).end();
     response.writeHead(200, { 'content-type': 'text/html' });
     response.end(`<title>${request.headers.host}${request.url}</title>ok`);
   });
@@ -90,9 +92,9 @@ export async function launch() {
       return result.value;
     }
 
-    async function click(selector, times = 1) {
+    async function locate(selector) {
       await call('Page.bringToFront');
-      const point = await until(() => run((wanted) => {
+      return until(() => run((wanted) => {
         const node = document.querySelector(wanted);
         if (!node?.checkVisibility()) return null;
         node.scrollIntoView({ block: 'center' });
@@ -101,17 +103,27 @@ export async function launch() {
         const y = box.y + box.height / 2;
         return node.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
       }, selector), `something clickable at ${selector}`);
-      for (let clickCount = 1; clickCount <= times; clickCount += 1) {
-        for (const type of ['mousePressed', 'mouseReleased']) {
-          await call('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount });
-        }
+    }
+
+    async function tap(point, clickCount = 1) {
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await call('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount });
       }
     }
 
-    async function press(key, keyCode) {
-      for (const type of ['keyDown', 'keyUp']) {
-        await call('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: keyCode });
+    async function click(selector, times = 1) {
+      const point = await locate(selector);
+      for (let clickCount = 1; clickCount <= times; clickCount += 1) await tap(point, clickCount);
+    }
+
+    async function press(key, keyCode, { repeats = 0, modifiers = 0 } = {}) {
+      const event = { key, code: key, windowsVirtualKeyCode: keyCode, modifiers, ...(key === 'Enter' && { text: '\r' }) };
+      await call('Input.dispatchKeyEvent', { type: 'keyDown', ...event });
+      for (let repeat = 0; repeat < repeats; repeat += 1) {
+        await sleep(100);
+        await call('Input.dispatchKeyEvent', { type: 'keyDown', ...event, autoRepeat: true });
       }
+      await call('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
     }
 
     async function shot(path, { width = 1440, scheme = 'light' } = {}) {
@@ -126,12 +138,13 @@ export async function launch() {
     }
 
     await until(() => run(() => location.protocol !== 'about:' && document.readyState === 'complete'), url);
-    return { run, click, press, shot };
+    return { run, locate, tap, click, press, shot };
   }
 
   async function close() {
     await send('Browser.close').catch(() => child.kill());
     await exited;
+    server.closeAllConnections();
     server.close();
     await rm(profile, { recursive: true, force: true, maxRetries: 5 });
   }

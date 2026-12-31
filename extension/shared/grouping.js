@@ -12,15 +12,23 @@ function recorded(group, made) {
   return Object.hasOwn(made, group.id) && made[group.id] === group.title;
 }
 
-export function isOurs(group, made = {}) {
-  return recorded(group, made) || (Boolean(group.title) &&
-    group.color === colorOf(group.title) && Object.values(made).includes(group.title));
+export function ownedGroups(groups, made) {
+  const record = made ?? {};
+  let ours = groups.filter((group) => recorded(group, record));
+  if (!ours.length) {
+    const titles = new Set(Object.values(record));
+    ours = groups.filter(({ title, color }) => title && color === colorOf(title) && titles.has(title));
+  }
+  return Object.fromEntries(ours.map((group) => [group.id, group.title]));
 }
 
-export const userGroups = (groups, made) => groups.filter((group) => !isOurs(group, made));
+export function userGroups(groups, made) {
+  const ours = ownedGroups(groups, made);
+  return groups.filter((group) => !Object.hasOwn(ours, group.id));
+}
 
 export function plan(tabs, groups, made = {}) {
-  const ours = new Map(groups.filter((g) => isOurs(g, made)).map((g) => [g.id, g.title]));
+  const ours = new Map(groups.filter((g) => recorded(g, made)).map((g) => [g.id, g.title]));
   const free = tabs.filter((tab) =>
     !tab.pinned && (tab.groupId === NO_GROUP || ours.has(tab.groupId)) && domainOf(urlOf(tab)));
   const byDomain = Map.groupBy(free, (tab) => domainOf(urlOf(tab)));
@@ -56,6 +64,7 @@ export const loneTabs = (tabs, groups, made = {}) =>
     .map(([tab]) => tab.id);
 
 export function originalOrder(tabs, snapshot) {
+  const before = snapshot ?? [];
   const rank = new Map();
   const used = new Set();
   const matchers = [
@@ -64,7 +73,7 @@ export function originalOrder(tabs, snapshot) {
     (tab, saved) => tab.id === saved.id,
   ];
   for (const matches of matchers) {
-    snapshot.forEach((saved, position) => {
+    before.forEach((saved, position) => {
       if (used.has(position)) return;
       const tab = tabs.find((t) => !rank.has(t.id) && matches(t, saved));
       if (!tab) return;
@@ -72,6 +81,6 @@ export function originalOrder(tabs, snapshot) {
       used.add(position);
     });
   }
-  const rankOf = (tab) => rank.get(tab.id) ?? snapshot.length;
+  const rankOf = (tab) => rank.get(tab.id) ?? before.length;
   return [...tabs].sort((a, b) => rankOf(a) - rankOf(b));
 }

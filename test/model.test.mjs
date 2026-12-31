@@ -123,3 +123,8 @@ test('the page is redrawn only when something it shows has changed', () => {
     assert.notEqual(show(change), show({}), JSON.stringify(change));
   }
 });
+
+test('a damaged grouping record still draws the tabs', () => {
+  const model = dashboard([tab(1, 'https://a.com/')], [{ id: 7, title: 'Work' }], { grouping: { made: null, snapshot: null } });
+  assert.equal(model.sites.length, 1);
+});

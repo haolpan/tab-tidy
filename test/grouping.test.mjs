@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { colorOf, isOurs, loneTabs, looseTabs, originalOrder, plan, NO_GROUP } from '../extension/shared/grouping.js';
+import { colorOf, loneTabs, looseTabs, originalOrder, ownedGroups, plan, userGroups, NO_GROUP } from '../extension/shared/grouping.js';
 import { domainOf, duplicates } from '../extension/shared/tabs.js';
 
 const tab = (id, url, extra) => ({ id, url, groupId: NO_GROUP, pinned: false, active: false, ...extra });
@@ -35,12 +35,21 @@ test('leaves hand-made groups alone', () => {
 
 test('owns only the groups it made, even after a restart changed their ids', () => {
   const made = { 9: 'gone.com', 3: '' };
-  assert.equal(isOurs({ id: 7, title: 'a.com', color: colorOf('a.com') }), false);
-  assert.equal(isOurs({ id: 9, title: 'gone.com' }, made), true);
-  assert.equal(isOurs({ id: 9, title: 'My stuff' }, made), false);
-  assert.equal(isOurs({ id: 40, title: 'gone.com', color: colorOf('gone.com') }, made), true);
-  assert.equal(isOurs({ id: 41, title: 'gone.com', color: 'grey' }, made), false);
-  assert.equal(isOurs({ id: 42, title: '', color: colorOf('') }, made), false);
+  const owns = (group, record) => userGroups([group], record).length === 0;
+  assert.equal(owns({ id: 7, title: 'a.com', color: colorOf('a.com') }), false);
+  assert.equal(owns({ id: 9, title: 'gone.com' }, made), true);
+  assert.equal(owns({ id: 9, title: 'My stuff' }, made), false);
+  assert.equal(owns({ id: 40, title: 'gone.com', color: colorOf('gone.com') }, made), true);
+  assert.equal(owns({ id: 41, title: 'gone.com', color: 'grey' }, made), false);
+  assert.equal(owns({ id: 42, title: '', color: colorOf('') }, made), false);
+});
+
+test('a look-alike of a group that is still there stays yours', () => {
+  const look = (id, title) => ({ id, title, color: colorOf(title) });
+  const made = { 1: 'a.com', 2: 'b.com' };
+  assert.deepEqual(ownedGroups([look(1, 'a.com'), look(8, 'a.com')], made), { 1: 'a.com' });
+  assert.deepEqual(ownedGroups([look(2, 'b.com'), look(8, 'a.com')], made), { 2: 'b.com' });
+  assert.deepEqual(ownedGroups([look(8, 'a.com'), look(9, 'b.com')], made), { 8: 'a.com', 9: 'b.com' });
 });
 
 test('reuses its own group and releases a tab that navigated elsewhere', () => {
@@ -105,7 +114,12 @@ test('loneTabs finds only its own groups that are down to one tab', () => {
 test('a missing group title is not evidence of ownership', () => {
   const tabs = [tab(1, 'https://a.com', { groupId: 7 }), tab(2, 'https://a.com')];
   const groups = [{ id: 7 }];
-  assert.equal(isOurs(groups[0]), false);
+  assert.deepEqual(ownedGroups(groups), {});
   assert.deepEqual(loneTabs(tabs, groups), []);
   assert.deepEqual(plan(tabs, groups), { ungroup: [], groups: [] });
+});
+
+test('a damaged grouping record owns nothing and keeps the current order', () => {
+  assert.deepEqual(ownedGroups([{ id: 7, title: 'a.com', color: colorOf('a.com') }], null), {});
+  assert.deepEqual(originalOrder([tab(2, 'https://a.com'), tab(1, 'https://b.com')], null).map((t) => t.id), [2, 1]);
 });

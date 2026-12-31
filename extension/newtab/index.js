@@ -59,10 +59,10 @@ async function arrange(groupTabs) {
   }
 }
 
-const cameBack = () => performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+const revisited = () => ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
 
 async function handOver() {
-  if (!chrome.contextMenus || new URLSearchParams(location.search).has('open') || cameBack()) return false;
+  if (!chrome.contextMenus || new URLSearchParams(location.search).has('open') || revisited()) return false;
   const [tabs, stored, self] = await Promise.all([
     chrome.tabs.query({ windowType: 'normal' }),
     chrome.storage.local.get(CHROME_PAGE_KEY),
@@ -87,13 +87,26 @@ $('search').onkeydown = (event) => {
 };
 
 document.addEventListener('visibilitychange', scheduleRender);
+document.addEventListener('stale', scheduleRender);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && event.repeat && event.target.closest('button')) event.preventDefault();
+});
+document.addEventListener('keydown', (event) => {
+  const { ctrlKey, metaKey, shiftKey, altKey, repeat, key, target } = event;
+  if (!(ctrlKey || metaKey) || shiftKey || altKey || repeat || key.toLowerCase() !== 'z' || target === $('search')) return;
+  const undo = document.querySelector('#status .undo');
+  if (!undo) return;
+  event.preventDefault();
+  undo.click();
+});
 chrome.tabs.onActivated.addListener(scheduleRender);
 chrome.tabs.onCreated.addListener(scheduleRender);
 chrome.tabs.onRemoved.addListener(scheduleRender);
+chrome.tabs.onMoved.addListener(scheduleRender);
 chrome.tabs.onReplaced.addListener(scheduleRender);
 chrome.tabs.onAttached.addListener(scheduleRender);
 chrome.tabs.onUpdated.addListener((id, change) => {
-  if (change.url || change.title || change.pinned !== undefined || change.groupId !== undefined) scheduleRender();
+  if (change.url || change.title || change.favIconUrl || change.pinned !== undefined || change.groupId !== undefined) scheduleRender();
 });
 chrome.tabGroups.onUpdated.addListener(scheduleRender);
 chrome.tabGroups.onRemoved.addListener(scheduleRender);
@@ -102,6 +115,7 @@ chrome.sessions?.onChanged.addListener(scheduleRender);
 
 $('version').textContent = `${manifest.name} ${manifest.version}`;
 greet();
+setInterval(greet, 60_000);
 handOver()
   .catch(() => false)
   .then((gone) => {

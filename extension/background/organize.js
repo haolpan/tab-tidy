@@ -1,10 +1,11 @@
-import { GROUPING_KEY, NO_GROUP, colorOf, isOurs, loneTabs, originalOrder, plan } from '../shared/grouping.js';
+import { GROUPING_KEY, NO_GROUP, colorOf, loneTabs, originalOrder, ownedGroups, plan } from '../shared/grouping.js';
 import { maskSecrets, urlOf } from '../shared/tabs.js';
 
 const readState = async () => (await chrome.storage.local.get(GROUPING_KEY))[GROUPING_KEY];
 const normalTabs = () => chrome.tabs.query({ windowType: 'normal' });
 const normalWindows = () => chrome.windows.getAll({ windowTypes: ['normal'] });
 const pinnedCount = (tabs) => tabs.filter((t) => t.pinned).length;
+const ownedNow = async (made) => ownedGroups(await chrome.tabGroups.query({}), made);
 
 async function attempt(failures, action) {
   try {
@@ -50,7 +51,7 @@ async function organizeWindow(windowId, made, failures) {
 }
 
 async function organize(state) {
-  const made = { ...state.made };
+  const made = { ...state.made, ...await ownedNow(state.made) };
   const failures = [];
   for (const { id } of await normalWindows()) {
     await attempt(failures, () => organizeWindow(id, made, failures));
@@ -75,8 +76,7 @@ export async function groupTabs() {
 }
 
 async function ourGroupIds(made) {
-  const groups = await chrome.tabGroups.query({});
-  return new Set(groups.filter((g) => isOurs(g, made)).map((g) => g.id));
+  return new Set(Object.keys(await ownedNow(made)).map(Number));
 }
 
 async function restoreWindow(windowId, ordered, failures) {

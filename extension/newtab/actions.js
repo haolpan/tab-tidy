@@ -1,10 +1,12 @@
-import { GROUPING_KEY, NO_GROUP, userGroups } from '../shared/grouping.js';
+import { GROUPING_KEY, NO_GROUP, ownedGroups, userGroups } from '../shared/grouping.js';
 import { savedEntry } from '../shared/saved.js';
 import { duplicates, urlOf } from '../shared/tabs.js';
 
+const readGrouping = async () => (await chrome.storage.local.get(GROUPING_KEY))[GROUPING_KEY];
+
 async function userGroupIds() {
-  const [groups, stored] = await Promise.all([chrome.tabGroups.query({}), chrome.storage.local.get(GROUPING_KEY)]);
-  return new Set(userGroups(groups, stored[GROUPING_KEY]?.made).map((group) => group.id));
+  const [groups, state] = await Promise.all([chrome.tabGroups.query({}), readGrouping()]);
+  return new Set(userGroups(groups, state?.made).map((group) => group.id));
 }
 
 async function verifyTabs(tabs, checkDuplicates = false) {
@@ -20,46 +22,89 @@ async function verifyTabs(tabs, checkDuplicates = false) {
   return current;
 }
 
-async function regroup({ id, title, color, collapsed, members }, reopened) {
+async function regroup({ id, title, color, collapsed, ours, members }, reopened) {
   const current = await chrome.tabs.query({ windowType: 'normal' });
-  const free = new Set(current.filter((tab) => tab.groupId === NO_GROUP || tab.groupId === id).map((tab) => tab.id));
-  const tabIds = members.map((tab) => reopened.get(tab.id)?.id ?? tab.id).filter((tabId) => free.has(tabId));
+  const live = new Map(current.map((tab) => [tab.id, tab]));
+  const exists = current.some((tab) => tab.groupId === id);
+  const others = members.filter((tab) => !reopened.has(tab.id) && live.has(tab.id));
+  const stayed = new Set(others.filter((tab) => {
+    const now = live.get(tab.id);
+    return exists ? now.groupId === id : now.groupId === NO_GROUP && now.windowId === tab.windowId;
+  }));
+  const dissolvedByUser = !exists && others.length > 0 && !(ours && stayed.size === 1);
+  const state = ours && await readGrouping();
+  if (dissolvedByUser || (ours && (!state || state.restoring))) return;
+
+  const tabIds = members.filter((tab) => reopened.has(tab.id) || stayed.has(tab))
+    .map((tab) => reopened.get(tab.id)?.id ?? tab.id);
   let groupId = id;
   try {
     await chrome.tabs.group({ tabIds, groupId });
   } catch {
     const { windowId } = members.map((tab) => reopened.get(tab.id)).find(Boolean);
     groupId = await chrome.tabs.group({ tabIds, createProperties: { windowId } });
-    await chrome.tabGroups.update(groupId, { title, color, collapsed });
+    await chrome.tabGroups.update(groupId, { title, color });
+    if (ours) {
+      const made = ownedGroups(await chrome.tabGroups.query({}), state.made);
+      await chrome.storage.local.set({ [GROUPING_KEY]: { ...state, made: { ...state.made, ...made, [groupId]: title } } });
+    }
     await chrome.tabGroups.move(groupId, { index: members[0].index }).catch(() => {});
   }
   const [first] = await chrome.tabs.query({ groupId });
   for (const [offset, tabId] of tabIds.entries()) await chrome.tabs.move(tabId, { index: first.index + offset });
+  await chrome.tabGroups.update(groupId, { collapsed });
 }
 
-async function reopen(tabs, groups) {
+async function restoreHere(sessionId) {
+  const self = await chrome.tabs.getCurrent();
+  const { tab } = await chrome.sessions.restore(sessionId);
+  await chrome.tabs.update(self.id, { active: true });
+  await chrome.windows.update(self.windowId, { focused: true });
+  return tab;
+}
+
+async function bringBack(tab, sessionId) {
+  const url = urlOf(tab);
+  const windowOpen = sessionId &&
+    (await chrome.tabs.query({ windowType: 'normal' })).some((open) => open.windowId === tab.windowId);
+  const restored = windowOpen && await restoreHere(sessionId).catch(() => null);
+  const back = restored || await chrome.tabs.create({ url, windowId: tab.windowId, index: tab.index, active: false })
+    .catch(() => chrome.tabs.create({ url, active: false }));
+  if (back.groupId > NO_GROUP) await chrome.tabs.ungroup(back.id);
+  return back;
+}
+
+async function reopen(tabs, groups, sessionId) {
   const reopened = new Map();
-  for (const tab of tabs) {
-    const url = urlOf(tab);
-    reopened.set(tab.id, await chrome.tabs.create({ url, windowId: tab.windowId, active: false })
-      .catch(() => chrome.tabs.create({ url, active: false })));
-  }
+  for (const tab of tabs) reopened.set(tab.id, await bringBack(tab, sessionId));
   for (const group of groups) await regroup(group, reopened);
+}
+
+async function sessionOf({ url }) {
+  const [latest] = await chrome.sessions?.getRecentlyClosed({ maxResults: 1 }) ?? [];
+  return latest?.tab?.url === url ? latest.tab.sessionId : undefined;
 }
 
 export async function closeTabs(tabs, { checkDuplicates = false } = {}) {
   const current = await verifyTabs(tabs, checkDuplicates);
   const closing = new Set(tabs.map((tab) => tab.id));
-  const groups = (await chrome.tabGroups.query({}))
-    .map((group) => ({ ...group, members: current.filter((tab) => tab.groupId === group.id) }))
+  const closed = current.filter((tab) => closing.has(tab.id));
+  const [all, state] = await Promise.all([chrome.tabGroups.query({}), readGrouping()]);
+  const owned = ownedGroups(all, state?.made);
+  const groups = all
+    .map((group) => ({ ...group, ours: Object.hasOwn(owned, group.id), members: current.filter((tab) => tab.groupId === group.id) }))
     .filter((group) => group.members.some((tab) => closing.has(tab.id)));
   await chrome.tabs.remove([...closing]);
-  return () => reopen(current.filter((tab) => closing.has(tab.id)), groups);
+  const sessionId = closed.length === 1 ? await sessionOf(closed[0]) : undefined;
+  return () => reopen(closed, groups, sessionId);
 }
 
 export async function saveTabs(tabs) {
   const now = Date.now();
-  const entries = Object.fromEntries(tabs.map((tab, index) => savedEntry({ ...tab, url: urlOf(tab) }, now + index)));
+  const entries = Object.fromEntries(tabs.map((tab, index) => {
+    const url = urlOf(tab);
+    return savedEntry({ url, title: url === tab.url ? tab.title : '' }, now + index);
+  }));
   const keys = Object.keys(entries);
   await verifyTabs(tabs);
   const before = await chrome.storage.local.get(keys);
@@ -83,13 +128,13 @@ async function restoreSaved(key, item) {
 }
 
 export async function moveBack(key, item) {
-  const tab = await chrome.tabs.create({ url: item.url, active: false });
+  const { id, lastAccessed } = await chrome.tabs.create({ url: item.url, active: false });
   await chrome.storage.local.remove(key);
   return async () => {
     await restoreSaved(key, item);
-    const current = await chrome.tabs.get(tab.id).catch(() => null);
-    if (current && !current.pinned && !current.active && urlOf(current) === item.url) {
-      await chrome.tabs.remove(tab.id);
+    const current = await chrome.tabs.get(id).catch(() => null);
+    if (current && !current.pinned && !current.active && current.lastAccessed === lastAccessed) {
+      await chrome.tabs.remove(id);
     }
   };
 }
@@ -111,10 +156,7 @@ export async function focusTab(tab) {
 }
 
 export async function restoreClosed(tab) {
-  const self = await chrome.tabs.getCurrent();
-  await chrome.sessions.restore(tab.sessionId);
-  await chrome.tabs.update(self.id, { active: true });
-  await chrome.windows.update(self.windowId, { focused: true });
+  await restoreHere(tab.sessionId);
 }
 
 export async function reopenClosed(tab) {

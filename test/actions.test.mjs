@@ -2,7 +2,7 @@ import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { closeTabs, moveBack, removeSaved, saveTabs } from '../extension/newtab/actions.js';
 
-const page = { id: 1, windowId: 3, url: 'https://a.com/', title: 'A', pinned: false, active: false };
+const page = { id: 1, windowId: 3, url: 'https://a.com/', title: 'A', pinned: false, active: false, index: 0 };
 const key = 'saved:' + page.url;
 const item = { url: page.url, title: 'Original', at: 1 };
 
@@ -41,6 +41,7 @@ test('a tab still loading is saved as the address its row shows', async () => {
   tabs.set(page.id, loading);
   await saveTabs([loading]);
   assert.deepEqual(Object.keys(stored), ['saved:https://next.com/']);
+  assert.equal(stored['saved:https://next.com/'].title, 'https://next.com/');
 });
 
 test('a failed save leaves the tab open', async () => {
@@ -67,7 +68,7 @@ test('Undo reopens in the original window and restores the previous saved entry'
   assert.equal(stored[key].title, page.title);
   await undo();
   assert.deepEqual(stored[key], item);
-  assert.deepEqual([...tabs.values()], [{ id: 10, url: page.url, windowId: 3, active: false }]);
+  assert.deepEqual([...tabs.values()], [{ id: 10, url: page.url, windowId: 3, index: 0, active: false }]);
 });
 
 test('a failed Undo keeps the saved link when neither window can reopen the tab', async () => {
@@ -103,7 +104,7 @@ test('a stale close or duplicate action leaves changed, pinned and unique tabs a
 
 test('Undo of Move back restores the saved entry and protects a tab now in use', async () => {
   const { stored, tabs } = setup();
-  for (const change of [{ active: true }, { pinned: true }, { url: 'https://b.com/' }]) {
+  for (const change of [{ active: true }, { pinned: true }, { url: 'https://b.com/', lastAccessed: 2 }]) {
     stored[key] = item;
     const undo = await moveBack(key, item);
     assert.equal(stored[key], undefined);
@@ -112,4 +113,13 @@ test('Undo of Move back restores the saved entry and protects a tab now in use',
     assert.equal(stored[key], item);
     assert.ok(tabs.has(10));
   }
+});
+
+test('Undo of Move back closes a tab that only redirected', async () => {
+  const { stored, tabs } = setup();
+  stored[key] = item;
+  const undo = await moveBack(key, item);
+  tabs.get(10).url = 'https://a.com/landed';
+  await undo();
+  assert.ok(!tabs.has(10));
 });

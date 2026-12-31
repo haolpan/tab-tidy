@@ -5,6 +5,7 @@ import { groupTabs, releaseLoneTabs, ungroupTabs } from '../extension/background
 function strip(list) {
   let tabs = list.map((tab) => ({ windowId: 1, groupId: -1, pinned: false, ...tab }));
   const titles = new Map(list.filter((tab) => tab.groupId).map((tab) => [tab.groupId, 'Mine']));
+  const colors = new Map();
   const stored = {};
   let next = 100;
   const take = (ids) => {
@@ -43,9 +44,13 @@ function strip(list) {
     },
     tabGroups: {
       async query() {
-        return [...titles].filter(([id]) => members(id).length).map(([id, title]) => ({ id, title, windowId: 1 }));
+        return [...titles].filter(([id]) => members(id).length)
+          .map(([id, title]) => ({ id, title, color: colors.get(id), windowId: 1 }));
       },
-      async update(id, { title }) { titles.set(id, title); },
+      async update(id, { title, color }) {
+        titles.set(id, title);
+        colors.set(id, color);
+      },
       async move(id, { index }) { put(index, take(members(id))); },
     },
   };
@@ -100,4 +105,15 @@ test('the order kept for Ungroup leaves secrets out of addresses', async () => {
   assert.doesNotMatch(JSON.stringify(await chrome.storage.local.get()), /abc|xyz/);
   await ungroupTabs();
   assert.deepEqual(order(), ['b', 'a1', 'a2']);
+});
+
+test('after a restart gave groups new ids, Group takes them back and keeps the old record', async () => {
+  strip([page('a1', 'https://a.com/1'), page('a2', 'https://a.com/2')]);
+  await groupTabs();
+  const [group] = await chrome.tabGroups.query();
+  const { grouping } = await chrome.storage.local.get();
+  await chrome.storage.local.set({ grouping: { ...grouping, made: { 999: 'a.com' } } });
+  await groupTabs();
+  assert.deepEqual((await chrome.tabGroups.query()).map(({ id }) => id), [group.id]);
+  assert.deepEqual((await chrome.storage.local.get()).grouping.made, { 999: 'a.com', [group.id]: 'a.com' });
 });

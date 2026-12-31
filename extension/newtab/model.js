@@ -1,4 +1,4 @@
-import { GROUPING_KEY, isOurs, looseTabs, userGroups } from '../shared/grouping.js';
+import { GROUPING_KEY, looseTabs, ownedGroups, userGroups } from '../shared/grouping.js';
 import { SAVED_PREFIX } from '../shared/saved.js';
 import { addressHints, domainOf, duplicates, idleDays, urlOf } from '../shared/tabs.js';
 
@@ -42,8 +42,9 @@ export function dashboard(tabs, groups, stored, sessions = []) {
   const closed = recoverable(sessions, tabs, saved);
   const copies = duplicates(tabs, new Set(own.keys()));
   const extraIds = new Set(copies.extra);
-  const grouped = Boolean(state && (state.restoring || groups.some((g) => isOurs(g, state.made))));
-  const loose = grouped && !state.restoring ? looseTabs(tabs, groups, state.made).length : 0;
+  const owned = ownedGroups(groups, state?.made);
+  const grouped = Boolean(state && (state.restoring || Object.keys(owned).length));
+  const loose = grouped && !state.restoring ? looseTabs(tabs, groups, owned).length : 0;
 
   const openTabs = new Map(tabs.map((tab) => [urlOf(tab), tab]));
   const hints = addressHints(listed);

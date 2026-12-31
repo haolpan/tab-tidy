@@ -84,6 +84,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; al
 article header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .tab { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 8px 16px; border-radius: var(--radius) var(--radius) 0 0; background: color-mix(in oklab, var(--group) 18%, var(--cotton)); }
 h2 { margin: 0; font-size: 0.875rem; font-weight: 600; }
+article h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .all { margin-left: auto; padding-bottom: 4px; white-space: nowrap; }
 article ul { padding: 8px 4px; border-top: 2px solid var(--group); border-radius: 0 var(--radius) var(--radius) var(--radius); background: var(--cotton); box-shadow: var(--edge), var(--cast); }
