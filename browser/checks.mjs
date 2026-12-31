@@ -42,6 +42,8 @@ scenario('tabs are listed by site and the duplicate is marked', ['b.test/1', 'a.
     ['a.test', 'c.test', 'Everything else']);
   assert.equal(await page.run(() => document.querySelectorAll('#open li.dupe').length), 1);
   assert.equal(await page.run(() => document.querySelector('#dedupe').textContent), 'Close 1 duplicate');
+  assert.deepEqual(await page.run(() => [...document.querySelectorAll('#open article')]
+    .map((card) => card.querySelector('header img') !== null)), [true, true, false]);
 });
 
 scenario('every closed tab reaches Recently closed, extra copies included', ['a.test/1', 'c.test/x', 'c.test/x'], async (page) => {
@@ -523,4 +525,13 @@ scenario('a long group name stops at two lines and shows in full on hover', ['a.
       heading.scrollHeight > heading.clientHeight, heading.title];
   });
   assert.deepEqual([lines, clipped, title], [2, true, name]);
+});
+
+scenario('closing everything celebrates once, not again on later redraws', ['a.test/1', 'a.test/2'], async (page) => {
+  await page.click('#open .all .danger');
+  await until(() => page.run(() => document.querySelector('#open .tidy')), 'the celebration');
+  await page.run(() => { document.querySelector('#open .tidy').dataset.seen = 'yes'; });
+  await page.run((url) => chrome.storage.local.set({ [`saved:${url}`]: { url, title: 'Saved', at: 1 } }), at('b.test/1'));
+  await shows(page, '#saved', ['b.test/1']);
+  assert.equal(await page.run(() => document.querySelector('#open .tidy').dataset.seen), 'yes');
 });

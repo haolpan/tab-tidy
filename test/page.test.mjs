@@ -8,7 +8,8 @@ test('the page starts without a newly added permission, then follows tab changes
   const event = (name) => ({ addListener(fn) { listeners[name] = fn; } });
   const nodes = {};
   let reads = 0;
-  globalThis.document = { getElementById: (id) => (nodes[id] ??= {}), addEventListener() {} };
+  const root = { dataset: {} };
+  globalThis.document = { documentElement: root, getElementById: (id) => (nodes[id] ??= {}), addEventListener() {} };
   globalThis.fetch = never;
   globalThis.chrome = {
     runtime: { getManifest: () => ({ name: 'Tabs by Site', version: '1' }), getURL: () => '' },
@@ -32,6 +33,8 @@ test('the page starts without a newly added permission, then follows tab changes
   }
 
   assert.match(nodes.greeting.textContent, /morning/);
+  assert.equal(root.dataset.daypart, 'morning');
   t.mock.timers.tick(60_000);
   assert.match(nodes.greeting.textContent, /afternoon/);
+  assert.equal(root.dataset.daypart, 'afternoon');
 });

@@ -163,10 +163,31 @@ function groupCard([group, members], notes) {
   return actionCard(`group:${group.id}`, name, `your "${name}" group`, members, group.color, notes);
 }
 
+function siteCard([domain, members], notes) {
+  const node = actionCard(domain, domain, domain, members, colorOf(domain), notes);
+  node.querySelector('h2').before(favicon(urlOf(members.find((tab) => tab.favIconUrl) ?? members[0])));
+  return node;
+}
+
+function celebration() {
+  const pieces = ['blue', 'red', 'yellow', 'green', 'pink', 'purple', 'cyan', 'orange'].map((color, index) => {
+    const piece = el('i');
+    piece.dataset.color = color;
+    piece.style.setProperty('--angle', `${index * 45}deg`);
+    return piece;
+  });
+  return el('div', { className: 'empty tidy' },
+    el('span', { className: 'confetti', ariaHidden: 'true' }, ...pieces),
+    el('img', { src: 'icons/128.png', alt: '', width: 64, height: 64 }),
+    el('p', { textContent: 'No web tabs open. Pages you open show up here.' }),
+  );
+}
+
 export function greet() {
   const now = new Date();
   const part = now.getHours() < 12 ? 'morning' : now.getHours() < 18 ? 'afternoon' : 'evening';
   const date = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  document.documentElement.dataset.daypart = part;
   $('greeting').textContent = `Good ${part}. It's ${date}.`;
 }
 
@@ -283,14 +304,11 @@ function draw({ theirs, sites, saved, closed, openTabs, copies, hints, extraTabs
   const notes = { copies, hints };
   const cards = [
     ...theirs.map((group) => groupCard(group, notes)),
-    ...several.map(([domain, members]) => actionCard(domain, domain, domain, members, colorOf(domain), notes)),
+    ...several.map((site) => siteCard(site, notes)),
   ];
   if (singles.length) cards.push(card('else', 'Everything else', singles, 'grey', notes));
-  $('open').replaceChildren(
-    ...(cards.length
-      ? cards
-      : [el('p', { className: 'empty', textContent: 'No web tabs open. Pages you open show up here.' })]),
-  );
+  if (cards.length) $('open').replaceChildren(...cards);
+  else if (!$('open').querySelector('.tidy')) $('open').replaceChildren(celebration());
   $('saved').replaceChildren(
     ...(saved.length
       ? saved.map((entry) => savedRow(entry, openTabs))
