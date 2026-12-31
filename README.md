@@ -4,6 +4,8 @@ A small Chrome extension that groups tabs by website on your new tab page. Find 
 
 Your tab bar stays as it is until you click **Group tab bar**.
 
+![Demo: group the tab bar, close a duplicate, save a page, undo a close and clear every tab](docs/demo.gif)
+
 ## Install in Chrome
 
 Needs desktop Chrome 125 or newer.
