@@ -1,27 +1,28 @@
 # Working on Tabs by Site locally
 
-If you just want to use the extension, follow the [Chrome setup steps](README.md#install-in-chrome). You only need Node.js to run the checks.
+To just use the extension, see the [setup steps](README.md#install-in-chrome).
 
 ## Try a change
 
-1. Clone the repository and open a separate Chrome profile with a few sample tabs.
-2. Go to `chrome://extensions`, turn on **Developer mode** and click **Load unpacked**. Select the `extension/` folder in your clone.
-3. After an edit, reload the extension on that page and open a new tab.
+In a separate Chrome profile, load the `extension/` folder of your clone with **Load unpacked**. After an edit, reload the extension and open a new tab.
 
 ## Check a change
 
-With Node.js 22 or newer and Chrome installed, run `npm run check` from the repository root. There's nothing else to install.
+Run `npm run check`. It needs Node.js 22 or newer and Chrome, with nothing to install.
 
-- `npm test` checks the logic and documentation.
-- `npm run verify` tries the extension in a temporary Chrome profile. Set `CHROME` to the browser executable if needed.
+- `npm test`: logic and documentation.
+- `npm run verify`: the extension in a temporary Chrome. Set `CHROME` to use another browser executable.
+- `npm run look`: light, dark and narrow screenshots, for layout changes.
 
-For layout changes, `npm run look` saves light, dark and narrow screenshots to review. Try toolbar buttons, right-click menus and worker restarts by hand if you change them.
+To script your own steps, use `launch` from `browser/chrome.mjs`, as `browser/look.mjs` does. Try changes to toolbar buttons, right-click menus or worker restarts by hand. To check before every push, run `git config core.hooksPath .githooks` once.
 
-To run the checks before each push, use `git config core.hooksPath .githooks` once per clone.
+## Send a change
+
+Open a pull request; `check` must pass. For `extension/` changes, raise `version` in `extension/manifest.json` so open new tabs ask to be reloaded.
 
 ## Mistakes become checks
 
-When fixing a bug, add a test that fails before the fix and passes afterward. Use `test/` for logic or `browser/checks.mjs` for steps that need Chrome.
+Fix a bug with a test that fails without the fix: `test/` for logic, `browser/checks.mjs` for anything needing Chrome.
 
 <details>
 <summary>Where to change the code</summary>
@@ -46,9 +47,12 @@ Keep shared logic and the page model independent of Chrome and the DOM. Register
 <details>
 <summary>Protect tabs and saved pages</summary>
 
-- Keep grouping decisions in `shared/grouping.js`. Only reorganize groups the extension created, and only reorder tabs when asked.
+- Keep grouping decisions in `shared/grouping.js`. Reorganize only groups the extension created, and reorder tabs only when asked.
 - Check tab IDs, addresses and pinned state before closing. Save a page before closing it. During Undo, reopen it before deleting its saved copy.
-- Keep data local. Render titles as text, validate URL schemes and explain permission changes in the README.
-- Keep older entries readable in `chrome.storage.local`. Each `saved:` key ends with the full URL and stores the title, URL and save time (`at`). The `grouping` record holds the original order (`snapshot`), groups the extension created (`made`) and an optional `restoring` flag. When `chromeEveryTab` is true, new tabs show Chrome's own page.
+- Keep data local, render titles as text, validate URL schemes and explain permission changes in the README.
+- Keep older entries in `chrome.storage.local` readable:
+  - `saved:<full URL>`: title, URL and save time (`at`).
+  - `grouping`: original order (`snapshot`), groups the extension created (`made`) and an optional `restoring` flag.
+  - `chromeEveryTab`: when `true`, new tabs show Chrome's own page.
 
 </details>

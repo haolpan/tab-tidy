@@ -1,78 +1,82 @@
 # Tabs by Site
 
-A small Chrome extension that groups tabs by website on your new tab page. Find a tab across windows, close duplicates or save a page for later.
+A small Chrome extension that groups tabs by website on your new tab page. Find a tab, close duplicates or save a page for later.
 
 Your tab bar stays as it is until you click **Group tab bar**.
 
 ## Install in Chrome
 
-1. [Download the ZIP](https://github.com/haolpan/tabs-by-site/archive/refs/heads/main.zip), unzip it and put the folder somewhere you'll keep it.
-2. In desktop Chrome 125 or newer, go to `chrome://extensions` and turn on **Developer mode**.
+Needs desktop Chrome 125 or newer.
+
+1. [Download the ZIP](https://github.com/haolpan/tabs-by-site/archive/refs/heads/main.zip) and unzip it somewhere you'll keep it.
+2. Go to `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the **`extension`** folder inside `tabs-by-site-main`.
 
 <details>
 <summary>Prefer to ask an AI assistant?</summary>
 
-If your assistant can save files on your computer, send it this prompt.
+Send this prompt to an assistant that can save files on your computer.
 
 ```text
 Install this Chrome extension for me: https://github.com/haolpan/tabs-by-site
 Guide me through any steps you can't do yourself.
 ```
 
-You may need to turn on **Developer mode** and click **Load unpacked** yourself.
+You may still need to do steps 2 and 3 yourself.
 
 </details>
 
-**Try it.** Open two pages from the same website in separate tabs, then open a new tab. You'll see both pages under the site's name.
+**Try it.** Open two pages from one website, then open a new tab.
 
-If you only have pinned tabs or Chrome pages open, you'll see Chrome's usual new tab page. Right-click the extension icon and choose **Open Tabs by Site** to see your saved pages.
+With only pinned tabs or Chrome pages open, you get Chrome's usual new tab page. To see your saved pages, right-click the extension icon and choose **Open Tabs by Site**.
 
 ## Everyday use
 
-- **Find a tab.** Search by title or address, then press **Enter** to open the highlighted result.
-- **Close duplicates.** Check tabs marked **Duplicate** for unsaved work. The button above the list shows how many duplicates it will close.
-- **Save for later.** Click the bookmark icon beside a tab to save the link and close the tab. Click the saved title to reopen it.
-- **Reopen a tab.** Click **Undo** right away (you can also press **Ctrl+Z**, or **⌘Z** on Mac) or pick a page from **Recently closed**.
+- **Find a tab.** Search by title or address, then press **Enter**.
+- **Close duplicates.** Check tabs marked **Duplicate** for unsaved work, then use the button above the list.
+- **Save for later.** Click a tab's bookmark icon. The tab closes; click its saved title to reopen it.
+- **Save the page you're on.** Click the toolbar icon, press **Alt+Shift+S** (**Option+Shift+S** on Mac) or right-click the page and choose **Save for later and close**. Pinned tabs and Chrome pages can't be saved.
+- **Handle a whole site.** Sites with two or more tabs have **Save all** and **Close all**.
+- **Undo.** Click **Undo** right away, press **Ctrl+Z** (**⌘Z** on Mac) or pick from **Recently closed**.
 
 ## More help
 
 <details>
 <summary>Group tabs in Chrome's tab bar</summary>
 
-**Group tab bar** creates alphabetical groups for sites with two or more tabs in the same window. **Ungroup tab bar** restores the previous order where possible. Pinned tabs stay put and your own groups stay intact.
+**Group tab bar** groups sites with two or more tabs, alphabetically, in each window. If one of these groups drops to one tab, it's ungrouped. **Ungroup tab bar** restores the previous order where possible. Pinned tabs and your own groups are left alone.
 
 </details>
 
 <details>
 <summary>Find saved and recently closed pages</summary>
 
-**Saved for later** shows the newest 5 pages. Click **Show all** for the rest. **Recently closed** shows up to 10 pages.
+**Saved for later** shows the newest 5 pages; **Show all** lists the rest. **Recently closed** shows up to 10 pages.
 
-In either list, click **←** to reopen a page in the background. In **Saved for later**, this also removes the saved entry.
+**←** reopens a page in the background and removes it from **Saved for later**.
 
 </details>
 
 <details>
 <summary>Keep Chrome's usual new tab page</summary>
 
-Right-click the extension icon and uncheck **Show Tabs by Site on new tabs**. Choose **Open Tabs by Site** from the same menu whenever you need it.
+Right-click the extension icon and uncheck **Show Tabs by Site on new tabs**. **Open Tabs by Site** in the same menu still opens it.
 
 </details>
 
 <details>
 <summary>Update without losing saved pages</summary>
 
-Keep the original folder in place. Copy the contents of the new `extension` folder into the existing one, then click **Reload** on the Tabs by Site card at `chrome://extensions`. Open a fresh tab.
+Copy the contents of the new `extension` folder into your existing one, click **Reload** on the Tabs by Site card at `chrome://extensions`, then open a new tab.
 
-Removing the extension clears its saved pages. Loading a different folder can start a separate installation.
+Removing the extension clears your saved pages. Loading a different folder can start a separate installation.
 
 </details>
 
 <details>
 <summary>Privacy and permissions</summary>
 
-No account needed. Saved titles, full addresses, save times, settings and tab order stay in your Chrome profile. Tabs by Site doesn't send this data to a server or run in Incognito.
+No account needed. Saved titles, full addresses, save times, settings and tab order stay in your Chrome profile. Tabs by Site doesn't send them to a server or run in Incognito.
 
 | Permission | Why it's needed |
 | --- | --- |
@@ -85,7 +89,7 @@ No account needed. Saved titles, full addresses, save times, settings and tab or
 
 </details>
 
-[Notes for running and editing the code](CONTRIBUTING.md)
+[Running and editing the code](CONTRIBUTING.md)
 
 ## License
 
