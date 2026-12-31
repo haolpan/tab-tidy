@@ -24,6 +24,6 @@ Changes reach `main` through a pull request.
 - Every fix or behaviour change has a check that fails without it.
 - `npm run check` passes.
 - For visible changes: you viewed the `npm run look` screenshots and tried the change in the throwaway Chrome from `browser/chrome.mjs`, which keeps real tabs safe.
-- For `extension/` changes: `version` in `extension/manifest.json` is raised, because open new tabs compare it to prompt for a reload.
+- `version` in `extension/manifest.json` is unchanged: raising it publishes a release, so only the maintainer asks for that.
 - README.md and CONTRIBUTING.md match the code.
 - Your report names anything unverified.

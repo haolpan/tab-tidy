@@ -10,9 +10,9 @@ Your tab bar stays as it is until you click **Group tab bar**.
 
 Needs desktop Chrome 125 or newer.
 
-1. [Download the ZIP](https://github.com/haolpan/tabs-by-site/archive/refs/heads/main.zip) and unzip it somewhere you'll keep it.
+1. [Download the ZIP](https://github.com/haolpan/tabs-by-site/releases/latest/download/tabs-by-site.zip) and unzip it somewhere you'll keep it.
 2. Go to `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the **`extension`** folder inside `tabs-by-site-main`.
+3. Click **Load unpacked** and select the unzipped **`tabs-by-site`** folder.
 
 <details>
 <summary>Prefer to ask an AI assistant?</summary>
@@ -69,7 +69,7 @@ Right-click the extension icon and uncheck **Show Tabs by Site on new tabs**. **
 <details>
 <summary>Update without losing saved pages</summary>
 
-Copy the contents of the new `extension` folder into your existing one, click **Reload** on the Tabs by Site card at `chrome://extensions`, then open a new tab.
+Copy the files from the new ZIP into the folder you loaded, click **Reload** on the Tabs by Site card at `chrome://extensions`, then open a new tab.
 
 Removing the extension clears your saved pages. Loading a different folder can start a separate installation.
 

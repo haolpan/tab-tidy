@@ -11,3 +11,29 @@ jobs:
         with:
           node-version: 22
       - run: npm run check
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    concurrency: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Publish a release if the manifest version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version extension/manifest.json)"
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          previous=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          if [ -n "$previous" ]; then
+            notes=$(git log --no-merges --format='- %s' "$previous..HEAD")
+          else
+            notes='First release.'
+          fi
+          (cd extension && zip -qr ../tabs-by-site.zip .)
+          zip -qj tabs-by-site.zip LICENSE
+          gh release create "$tag" tabs-by-site.zip --target "$GITHUB_SHA" --title "$tag" --notes "$notes"

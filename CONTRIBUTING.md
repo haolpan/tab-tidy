@@ -18,7 +18,11 @@ To script your own steps, use `launch` from `browser/chrome.mjs`, as `browser/lo
 
 ## Send a change
 
-Open a pull request; `check` must pass. For `extension/` changes, raise `version` in `extension/manifest.json` so open new tabs ask to be reloaded.
+Open a pull request; `check` must pass. Leave `version` in `extension/manifest.json` as it is.
+
+## Release
+
+The maintainer raises that `version` and pushes to `main`: the last number for fixes, the middle one for features. Once the checks pass, GitHub tags it and publishes a release with the ZIP. Other pushes release nothing.
 
 ## Mistakes become checks
 

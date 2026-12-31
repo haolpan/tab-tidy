@@ -45,3 +45,8 @@ test('README.md gives the same list lengths as the code', () => {
   assert.ok(readme.includes(`up to ${length('extension/newtab/model.js', 'CLOSED_SHOWN')} pages`), 'Recently closed length');
   assert.ok(readme.includes(`newest ${length('extension/newtab/view.js', 'SAVED_SHOWN')} pages`), 'Saved for later length');
 });
+
+test('the README downloads the ZIP the release publishes', () => {
+  assert.ok(read('.github/workflows/check.yml').includes('gh release create "$tag" tabs-by-site.zip'));
+  assert.ok(read('README.md').includes('/releases/latest/download/tabs-by-site.zip'));
+});
